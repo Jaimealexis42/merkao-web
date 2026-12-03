@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { calcularPrecios, fmt } from '@/lib/precios'
+import { calcularPrecios, fmt, precioFinal } from '@/lib/precios'
 import { Icon } from '@/lib/icons'
 import { SiteTopnav, SiteFootnav } from '@/components/SiteShell'
 import { CATEGORIAS } from '@/lib/categorias'
@@ -25,6 +25,7 @@ type Producto = {
   estado: string
   ciudad: string | null
   vistas: number | null
+  created_at: string
 }
 
 type SortKey = 'relevancia' | 'precio_asc' | 'precio_desc' | 'recientes'
@@ -91,7 +92,7 @@ export default function CategoriaPage() {
     supabase
       .from('productos')
       .select(
-        'id, nombre, descripcion, precio, precio_mayoreo, cantidad_minima_mayoreo, costo_envio, stock, categoria_id, imagenes, estado, ciudad, vistas',
+        'id, nombre, descripcion, precio, precio_mayoreo, cantidad_minima_mayoreo, costo_envio, stock, categoria_id, imagenes, estado, ciudad, vistas, created_at',
       )
       .eq('estado', 'activo')
       .not('vendedor_id', 'is', null)
@@ -126,14 +127,17 @@ export default function CategoriaPage() {
 
     const items = productos.filter((p) => {
       if (q && !p.nombre.toLowerCase().includes(q)) return false
-      if (p.precio < min || p.precio > max) return false
+      // El rango se compara con el precio final que muestra la tarjeta (con IGV y tarifa).
+      const final = precioFinal(p.precio, 'PE')
+      if (final < min || final > max) return false
       if (ciudades.length > 0 && (!p.ciudad || !ciudades.includes(p.ciudad))) return false
       return true
     })
 
-    if (sort === 'precio_asc') items.sort((a, b) => a.precio - b.precio)
-    else if (sort === 'precio_desc') items.sort((a, b) => b.precio - a.precio)
-    else if (sort === 'recientes') items.reverse() // ya vienen por vistas desc; recientes ~ inverso
+    if (sort === 'precio_asc') items.sort((a, b) => precioFinal(a.precio, 'PE') - precioFinal(b.precio, 'PE'))
+    else if (sort === 'precio_desc') items.sort((a, b) => precioFinal(b.precio, 'PE') - precioFinal(a.precio, 'PE'))
+    // Por fecha de publicación, del más nuevo al más antiguo (como "Lo más nuevo").
+    else if (sort === 'recientes') items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
     return items
   }, [productos, busqueda, precioMin, precioMax, ciudades, sort])
 
@@ -213,7 +217,7 @@ export default function CategoriaPage() {
             </div>
 
             <div className="mk-filter-grp">
-              <span className="mk-filter-grp-title">Rango de precio (S/)</span>
+              <span className="mk-filter-grp-title">Rango de precio final (S/)</span>
               <div className="mk-price-range">
                 <input
                   type="number"
@@ -364,7 +368,7 @@ export default function CategoriaPage() {
                       </div>
                       {tieneMayoreo && (
                         <div style={{ fontSize: 11.5, color: 'var(--green)', background: 'var(--green-tint)', borderRadius: 8, padding: '6px 10px', fontWeight: 700 }}>
-                          Desde {prod.cantidad_minima_mayoreo} uds: {fmt(prod.precio_mayoreo!)}
+                          Desde {prod.cantidad_minima_mayoreo} uds: {fmt(precioFinal(prod.precio_mayoreo!, 'PE'))}
                         </div>
                       )}
                       <div className="mk-card-actions">

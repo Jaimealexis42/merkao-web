@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
-import { calcularPrecios, fmt, ARANCELES } from '@/lib/precios'
+import { calcularPrecios, fmt, precioFinal, ARANCELES } from '@/lib/precios'
 import { useAuth } from '@/lib/useAuth'
 import { T, CAT_NAMES, type Lang } from '@/lib/translations'
 import { useCarritoStore } from '@/src/store/carritoStore'
@@ -50,6 +50,7 @@ type Slide = {
   img: string
   imgContain?: boolean // true → object-fit: contain (fotos de producto cuadradas)
   categoriaId: number // para filtrar productos cuando el usuario hace click en el CTA
+  precioBase?: number // slides de producto: el subtítulo muestra el precio final (con IGV y tarifa)
 }
 
 // ══════════════════════════════════════════════════════════════════════
@@ -198,7 +199,8 @@ function productoToSlide(
 ): Slide {
   const tag    = (p.vendedor_id && tMap.get(p.vendedor_id)) ?? 'Merkao'
   const lines  = nombresALineas(p.nombre)
-  const precio = `S/ ${p.precio}`
+  // Respaldo para Perú; al pintar el slide se recalcula con el país del comprador.
+  const precio = fmt(precioFinal(p.precio))
   return {
     id:         `producto-${p.id}`,
     theme:      'stone',
@@ -212,6 +214,7 @@ function productoToSlide(
     img:        p.imagenes[0] ?? '',
     imgContain: true,
     categoriaId: 0,
+    precioBase: p.precio,
   }
 }
 
@@ -719,7 +722,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
                 <h1 className="mk-hero-title">
                   {sl.title[lang].map((line, j) => <span key={j}>{line}</span>)}
                 </h1>
-                <p className="mk-hero-sub">{sl.sub[lang]}</p>
+                <p className="mk-hero-sub">{sl.precioBase != null ? fmt(precioFinal(sl.precioBase, pais)) : sl.sub[lang]}</p>
                 <p className="mk-hero-body">{sl.body[lang]}</p>
                 {sl.ctaHref ? (
                   <a className="mk-hero-cta" href={sl.ctaHref}>
@@ -942,7 +945,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
                       </div>
                       {tieneMayoreo && (
                         <div style={{ fontSize: 11.5, color: 'var(--green)', background: 'var(--green-tint)', borderRadius: 8, padding: '6px 10px', fontWeight: 700 }}>
-                          {tr.wholesale_from} {prod.cantidad_minima_mayoreo} {tr.units}: {fmt(prod.precio_mayoreo!)}
+                          {tr.wholesale_from} {prod.cantidad_minima_mayoreo} {tr.units}: {fmt(precioFinal(prod.precio_mayoreo!, pais))}
                         </div>
                       )}
                       <div className="mk-card-actions">
