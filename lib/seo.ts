@@ -1,18 +1,65 @@
 import type { Metadata } from 'next'
 
-const MAX_DESCRIPCION = 160
+export const SITE_URL = 'https://merkao.org'
+/** Logo de Merkao (1000×1000, fondo opaco) para compartir productos sin foto. */
+export const OG_LOGO = `${SITE_URL}/og-merkao.png`
 
-function resumir(texto: string): string {
+const MAX_DESCRIPCION = 160
+const MAX_OG_DESCRIPCION = 150
+
+/** Normaliza espacios y recorta en palabra a `max` caracteres (incluida la elipsis). */
+export function recortar(texto: string, max: number): string {
   const limpio = texto.replace(/\s+/g, ' ').trim()
-  if (limpio.length <= MAX_DESCRIPCION) return limpio
-  const corte = limpio.slice(0, MAX_DESCRIPCION - 1)
-  return `${corte.slice(0, corte.lastIndexOf(' ')).trimEnd()}…`
+  if (limpio.length <= max) return limpio
+  const corte = limpio.slice(0, max - 1)
+  const espacio = corte.lastIndexOf(' ')
+  const base = espacio > 0 ? corte.slice(0, espacio) : corte
+  return `${base.trimEnd()}…`
+}
+
+/** Primera foto del producto como URL absoluta; si no hay una válida, el logo. */
+export function imagenAbsoluta(imagenes: readonly string[] | null | undefined): string {
+  const primera = Array.isArray(imagenes) ? imagenes[0]?.trim() : undefined
+  if (!primera) return OG_LOGO
+  if (/^https?:\/\//i.test(primera)) return primera
+  if (primera.startsWith('/') && !primera.startsWith('//')) return new URL(primera, SITE_URL).toString()
+  return OG_LOGO
 }
 
 export function metadataPagina(ruta: string, nombre: string, descripcion: string): Metadata {
   return {
     title: `${nombre.trim()} | Merkao`,
-    description: resumir(descripcion),
+    description: recortar(descripcion, MAX_DESCRIPCION),
     alternates: { canonical: ruta },
   }
+}
+
+type ProductoSeo = {
+  nombre: string
+  descripcion: string | null
+  imagenes: readonly string[] | null
+}
+
+export function metadataProducto(id: string, producto: ProductoSeo) {
+  const ruta = `/productos/${id}`
+  const nombre = producto.nombre.trim()
+  const descripcion = producto.descripcion?.trim() || `Compra ${nombre} en Merkao con Pago Escrow.`
+  const imagen = imagenAbsoluta(producto.imagenes)
+
+  return {
+    ...metadataPagina(ruta, nombre, descripcion),
+    openGraph: {
+      type: 'website',
+      siteName: 'Merkao',
+      locale: 'es_PE',
+      title: nombre,
+      description: recortar(descripcion, MAX_OG_DESCRIPCION),
+      url: `${SITE_URL}${ruta}`,
+      images: [
+        imagen === OG_LOGO
+          ? { url: imagen, width: 1000, height: 1000, alt: 'Merkao' }
+          : { url: imagen, alt: nombre },
+      ],
+    },
+  } satisfies Metadata
 }
