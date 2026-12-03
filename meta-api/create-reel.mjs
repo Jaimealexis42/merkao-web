@@ -2,8 +2,9 @@
 // create-reel.mjs — Genera y publica un Reel diario en IG + FB de Merkao.
 //
 // Pipeline:
-//   1. Producto random de Supabase (mismo schema que post-facebook.mjs)
-//   2. Descarga imagen del producto
+//   1. Producto del día (catalogo.mjs): el mismo del post de hoy; producto real de
+//      merkao.org, activo, con foto, sin repetir en 7 días. Si no hay → hoy no hay reel.
+//   2. Descarga sus fotos reales (hasta 4). Nunca imágenes de stock ni placeholders.
 //   3. ffmpeg → video 1080x1920 15s
 //        - Ken Burns zoom (zoompan)
 //        - Nombre producto (top band)
@@ -22,7 +23,7 @@
 //   --no-instagram   skip IG (testear solo FB)
 //   --no-facebook    skip FB (testear solo IG)
 //   --keep-video     no borra el .mp4 generado (debug)
-//   --video=PATH     usar un .mp4 existente en vez de generar uno nuevo
+//   --producto=ID    solo con --dry-run: genera el reel de ese producto (vista previa)
 //
 // Env:
 //   SUPABASE_URL, SUPABASE_ANON_KEY              productos
@@ -42,6 +43,9 @@ import {
 } from 'node:fs'
 import { textosDeTemporada } from './temporada.mjs'
 import { precioReel } from './precio.mjs'
+import { fetchCatalogo, historialComun, productoDelDia, linkProducto, DIAS_SIN_REPETIR } from './catalogo.mjs'
+import { captionReel, nombreHablado } from './textos.mjs'
+import { cargarEnvMeta } from './env.mjs'
 import { resolve, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn, spawnSync } from 'node:child_process'
@@ -50,6 +54,7 @@ import { tmpdir } from 'node:os'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ENV_PATH = resolve(__dirname, '.env')
 const STATE_PATH = resolve(__dirname, 'reel-state.json')
+const POST_STATE_PATH = resolve(__dirname, 'state.json')
 const LOG_PATH = resolve(__dirname, 'reel-posts.log')
 const ASSETS_DIR = resolve(__dirname, 'assets')
 const LOGO_PATH = join(ASSETS_DIR, 'logo.png')
@@ -63,180 +68,8 @@ const VIDEO_H = 1920
 const VIDEO_FPS = 30
 const VIDEO_DURATION = 15
 
-const IG_HASHTAGS = '#merkao #marketplaceperuano #emprendedoresperuanos #peruano'
 const MAX_IMAGES_PER_REEL = 4 // 4 × 3.75s = 15s con xfade 0.5s
 const XFADE_DUR = 0.5
-// Constants para cleanProductName/buildUnsplashQueryChain — declaradas acá
-// arriba (no abajo con los helpers) para evitar TDZ desde el top-level await.
-const STOP_WORDS = new Set([
-  'de','con','para','y','o','el','la','los','las','un','una','del','al',
-  'en','tela','sin','por','que','su','sus','este','esta',
-])
-const ES_EN_MAP = {
-  chompa: 'sweater',
-  vestido: 'dress',
-  polo: 'tshirt',
-  quinua: 'quinoa',
-  cafe: 'coffee',
-  café: 'coffee',
-  laptop: 'laptop',
-  llantas: 'tires',
-  cuadro: 'painting',
-  sofa: 'sofa',
-  sofá: 'sofa',
-  mesa: 'table',
-  silla: 'chair',
-  zapatos: 'shoes',
-  cocina: 'kitchen',
-  bicicleta: 'bicycle',
-  reloj: 'watch',
-  pisco: 'pisco',
-  ceviche: 'ceviche',
-}
-// Queries contextuales por categoría: muestran al PRODUCTO EN SU CONTEXTO real
-// (artesana tejiendo, agricultor cosechando, mercado) en vez del producto
-// aislado. Mucho más cinematográfico y on-brand para marketplace peruano.
-// Lookup por primera palabra del nombre (en español o equivalente inglés).
-//
-// IMPORTANTE: si la primera palabra del nombre del producto no está acá,
-// el producto se SALTA — no usamos paisajes genéricos. Para sumar productos
-// nuevos, agregar entrada con queries que mencionen explícitamente
-// el producto (las fotos luego se filtran por presencia de keywords).
-const CONTEXT_QUERIES = {
-  // Granos / alimentos andinos
-  quinua: ['quinoa harvest andes peru', 'quinoa farmer field'],
-  quinoa: ['quinoa harvest andes peru', 'quinoa farmer field'],
-  cacao: ['cacao harvest peru farmer', 'cacao plantation'],
-  cafe: ['coffee harvest peru farmer', 'coffee plantation'],
-  café: ['coffee harvest peru farmer', 'coffee plantation'],
-  coffee: ['coffee harvest peru farmer', 'coffee plantation'],
-  maca: ['andes farm peru', 'peruvian highland farmer'],
-  // Textiles / ropa tradicional
-  vestido: ['peruvian textile artisan weaving', 'andean clothing tradition'],
-  chompa: ['alpaca wool knitting peru', 'andean wool textile artisan'],
-  sweater: ['alpaca wool knitting peru', 'andean wool textile artisan'],
-  alpaca: ['alpaca peru andes wool farm'],
-  tejido: ['peruvian textile loom artisan', 'andean weaving'],
-  polo: ['cotton textile artisan', 'peruvian artisan workshop'],
-  chullo: ['andean chullo hat wool', 'peruvian knitted hat'],
-  poncho: ['andean poncho traditional wool', 'peruvian poncho textile'],
-  // Arte / artesanías
-  cuadro: ['peruvian art painting artisan', 'andean folk art'],
-  shipibo: ['shipibo art amazon peru', 'amazon indigenous art'],
-  ceramica: ['ceramic artisan pottery peru', 'pottery workshop hands'],
-  cerámica: ['ceramic artisan pottery peru', 'pottery workshop hands'],
-  retablo: ['peruvian retablo folk art', 'andean altarpiece painted'],
-  mate: ['peruvian mate gourd carved', 'andean gourd artisan'],
-  joya: ['peruvian silver jewelry handmade', 'silver craft jewelry'],
-  joyeria: ['peruvian silver jewelry handmade', 'silver craft jewelry'],
-  joyería: ['peruvian silver jewelry handmade', 'silver craft jewelry'],
-  tumi: ['peruvian tumi knife silver', 'andean ceremonial silver'],
-  bordado: ['peruvian embroidery textile', 'andean embroidered fabric'],
-  // Bebidas peruanas
-  pisco: ['pisco peruvian distillery', 'pisco grape vineyard peru'],
-  chicha: ['chicha morada peru drink', 'peruvian corn drink'],
-  // Comida peruana
-  ceviche: ['peruvian food market vendor', 'lima food market'],
-  aji: ['aji amarillo pepper peru', 'peruvian chili pepper'],
-  ají: ['aji amarillo pepper peru', 'peruvian chili pepper'],
-}
-
-// Queries ESPECÍFICAS por par (base, modificador). Se prueban ANTES que las
-// CONTEXT_QUERIES genéricas. Resuelve "Cacao en polvo" mostrando POLVO en vez
-// de vainas (que es el match con cacao genérico). Lookup case-insensitive
-// post-cleanProductName (sin diacríticos). Key format: "base,modificador".
-const SPECIFIC_QUERIES = {
-  'cacao,polvo': ['cocoa powder dark chocolate', 'cocoa powder bowl spoon'],
-  'cacao,grano': ['cacao beans raw harvest'],
-  'cacao,granos': ['cacao beans raw harvest'],
-  'cacao,tostado': ['roasted cacao beans dark'],
-  'cafe,molido': ['ground coffee beans dark', 'ground coffee bowl'],
-  'cafe,polvo': ['ground coffee powder', 'ground coffee'],
-  'cafe,grano': ['coffee beans roasted whole'],
-  'cafe,granos': ['coffee beans roasted whole'],
-  'cafe,tostado': ['coffee beans roasted dark'],
-  'cafe,tostada': ['coffee beans roasted dark'],
-  'cafe,fresco': ['fresh coffee beans whole'],
-  'coffee,ground': ['ground coffee beans dark'],
-  'coffee,roasted': ['coffee beans roasted dark'],
-  'quinua,blanca': ['white quinoa grains bowl'],
-  'quinua,blanco': ['white quinoa grains bowl'],
-  'quinua,roja': ['red quinoa grains bowl'],
-  'quinua,rojo': ['red quinoa grains bowl'],
-  'quinua,negra': ['black quinoa grains bowl'],
-  'quinua,negro': ['black quinoa grains bowl'],
-  'quinua,polvo': ['quinoa flour powder bowl'],
-  'quinoa,white': ['white quinoa grains bowl'],
-  'quinoa,red': ['red quinoa grains bowl'],
-  'maca,polvo': ['maca powder bowl spoon', 'maca root powder'],
-  'maca,molido': ['maca powder bowl spoon'],
-  'maca,grano': ['maca root raw'],
-  'aji,polvo': ['chili powder spice bowl'],
-  'aji,molido': ['ground chili pepper'],
-  'aji,fresco': ['fresh chili pepper aji'],
-}
-
-// Modificadores de estado/forma. Cuando aparecen en el nombre del producto,
-// la query base se ajusta vía SPECIFIC_QUERIES Y el filtro de relevancia
-// EXIGE que la foto mencione el modificador en alt_description (AND con base).
-const MODIFIER_KEYWORDS = {
-  polvo: ['powder', 'ground', 'dust', 'bowl', 'spoon', 'flour'],
-  molido: ['ground', 'milled', 'powder', 'grinded'],
-  grano: ['beans', 'grain', 'seed', 'whole', 'raw'],
-  granos: ['beans', 'grain', 'seed', 'whole', 'raw'],
-  tostado: ['roasted', 'toasted', 'dark'],
-  tostada: ['roasted', 'toasted', 'dark'],
-  fresco: ['fresh', 'whole', 'raw'],
-  fresca: ['fresh', 'whole', 'raw'],
-  organico: ['organic'],
-  organica: ['organic'],
-  natural: ['natural', 'raw', 'organic'],
-  crudo: ['raw', 'unprocessed', 'fresh'],
-  cruda: ['raw', 'unprocessed', 'fresh'],
-  blanca: ['white'],
-  blanco: ['white'],
-  negra: ['black', 'dark'],
-  negro: ['black', 'dark'],
-  roja: ['red'],
-  rojo: ['red'],
-  amarilla: ['yellow'],
-  amarillo: ['yellow'],
-}
-
-// Keywords adicionales por keyword del producto. La foto debe mencionar
-// AL MENOS UNA en su alt_description o description para ser considerada
-// relevante. Sin esto, Unsplash (OR-loose text search) devuelve cualquier
-// foto que matchee un solo token — paisajes con tag "peru", etc.
-const RELEVANCE_KEYWORDS = {
-  quinua: ['quinoa', 'quinua', 'grain', 'cereal', 'harvest'],
-  quinoa: ['quinoa', 'quinua', 'grain', 'cereal', 'harvest'],
-  cacao: ['cacao', 'cocoa', 'bean', 'pod', 'chocolate'],
-  cafe: ['coffee', 'cafe', 'café', 'bean', 'roast', 'cup', 'espresso'],
-  café: ['coffee', 'cafe', 'café', 'bean', 'roast', 'cup', 'espresso'],
-  vestido: ['dress', 'textile', 'weaving', 'embroider', 'fabric', 'cloth', 'woman wearing'],
-  chompa: ['sweater', 'knit', 'wool', 'cardigan', 'jumper', 'chompa', 'alpaca'],
-  alpaca: ['alpaca', 'llama', 'wool', 'andes', 'fleece'],
-  tejido: ['weaving', 'loom', 'textile', 'knit', 'fabric'],
-  polo: ['shirt', 'cotton', 'tshirt', 'textile', 'fabric'],
-  chullo: ['chullo', 'hat', 'beanie', 'wool hat', 'knitted hat'],
-  poncho: ['poncho', 'cape', 'wool', 'andean clothing'],
-  cuadro: ['painting', 'artwork', 'canvas', 'art', 'mural', 'frame'],
-  shipibo: ['shipibo', 'amazon', 'indigenous', 'tribal', 'amazonian'],
-  ceramica: ['ceramic', 'pottery', 'clay', 'vase', 'pot', 'kiln'],
-  cerámica: ['ceramic', 'pottery', 'clay', 'vase', 'pot', 'kiln'],
-  retablo: ['retablo', 'altarpiece', 'folk art', 'painted box', 'shrine'],
-  mate: ['gourd', 'mate', 'calabash', 'carved gourd'],
-  joya: ['jewelry', 'jewellery', 'ring', 'necklace', 'silver', 'bracelet'],
-  joyeria: ['jewelry', 'jewellery', 'ring', 'necklace', 'silver', 'bracelet'],
-  joyería: ['jewelry', 'jewellery', 'ring', 'necklace', 'silver', 'bracelet'],
-  tumi: ['tumi', 'knife', 'silver', 'ceremonial'],
-  bordado: ['embroider', 'textile', 'fabric', 'stitching'],
-  pisco: ['pisco', 'bottle', 'distillery', 'grape', 'liquor', 'spirit', 'cocktail'],
-  chicha: ['chicha', 'corn drink', 'beverage', 'purple drink'],
-  ceviche: ['ceviche', 'seafood', 'fish', 'lime', 'food market'],
-  aji: ['pepper', 'chili', 'aji', 'spice'],
-  ají: ['pepper', 'chili', 'aji', 'spice'],
-}
 
 // ── 1. Args ───────────────────────────────────────────────────
 const args = process.argv.slice(2)
@@ -245,33 +78,31 @@ const force = args.includes('--force')
 const noIg = args.includes('--no-instagram')
 const noFb = args.includes('--no-facebook')
 const keepVideo = args.includes('--keep-video')
-const videoArg = args.find((a) => a.startsWith('--video='))
-const preExistingVideo = videoArg ? videoArg.split('=')[1] : null
+const productoArg = args.find((a) => a.startsWith('--producto='))
+const productoForzado = productoArg ? productoArg.split('=')[1] : null
+if (productoForzado && !dryRun) {
+  console.error('ERROR: --producto=ID solo se permite con --dry-run (vista previa).')
+  process.exit(1)
+}
 
 // ── 2. .env (solo local; en CI vienen de process.env directo) ─
-if (existsSync(ENV_PATH)) {
-  const env = parseEnv(readFileSync(ENV_PATH, 'utf8'))
-  for (const k of Object.keys(env)) if (!process.env[k]) process.env[k] = env[k]
-}
-// Strip ALL whitespace (incluyendo \r\n embebidos) — pasa cuando un secret
-// se pegó con line break en la UI de GitHub. Headers de fetch rechazan CR/LF.
-const stripWs = (v) => v?.replace(/\s+/g, '') || undefined
-const SUPABASE_URL = stripWs(process.env.SUPABASE_URL)
-const SUPABASE_KEY = stripWs(process.env.SUPABASE_ANON_KEY)
-const PAGE_ID = stripWs(process.env.META_PAGE_ID)
-const PAGE_TOKEN = stripWs(process.env.META_PAGE_ACCESS_TOKEN)
-const IG_USER = stripWs(process.env.META_IG_USER_ID)
-const IG_TOKEN = stripWs(process.env.META_IG_ACCESS_TOKEN)
-if (!preExistingVideo && (!SUPABASE_URL || !SUPABASE_KEY)) {
+// Carga .env (local) y limpia espacios/saltos de línea de todas las variables (env.mjs):
+// los headers de fetch rechazan \r\n y un secret pegado con salto de línea los rompía.
+cargarEnvMeta({ envPath: ENV_PATH })
+const SUPABASE_URL = process.env.SUPABASE_URL
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY
+const PAGE_ID = process.env.META_PAGE_ID
+const PAGE_TOKEN = process.env.META_PAGE_ACCESS_TOKEN
+const IG_USER = process.env.META_IG_USER_ID
+const IG_TOKEN = process.env.META_IG_ACCESS_TOKEN
+if (!SUPABASE_URL || !SUPABASE_KEY) {
   bail('Faltan SUPABASE_URL o SUPABASE_ANON_KEY (necesarias para elegir producto)')
 }
 
 // ── 3. State + idempotencia ───────────────────────────────────
-const state = existsSync(STATE_PATH)
-  ? JSON.parse(readFileSync(STATE_PATH, 'utf8'))
-  : { lastReelDate: null, totalReels: 0, history: [] }
+const state = readJson(STATE_PATH, { lastReelDate: null, totalReels: 0, history: [] })
 const todayPeru = dateInTz(new Date(), TIMEZONE)
-if (state.lastReelDate === todayPeru && !force) {
+if (state.lastReelDate === todayPeru && !force && !dryRun) {
   console.log(`[reel] ya se posteó reel hoy (${todayPeru}). --force para forzar.`)
   log(`SKIP today_already_posted date=${todayPeru}`)
   process.exit(0)
@@ -281,135 +112,66 @@ if (state.lastReelDate === todayPeru && !force) {
 const FFMPEG = findFfmpeg()
 console.log(`[reel] usando ffmpeg: ${FFMPEG === 'ffmpeg' ? '(PATH)' : FFMPEG}`)
 
-// ── 5. Producto + imagen ──────────────────────────────────────
-let product = null
-let videoPath = preExistingVideo
-let imagePath = null
+// ── 5. Producto del día + fotos reales ────────────────────────
+// Mismo producto que el post de hoy (catalogo.mjs): activo en merkao.org, con foto,
+// sin repetirse en 7 días. Solo sus fotos reales; nunca imágenes de stock.
 let tmpDir = null
-
 let imagePaths = []
 let voicePath = null
-let unsplashMeta = null
+let videoPath = null
 
-if (preExistingVideo) {
-  if (!existsSync(preExistingVideo)) bail(`--video file no existe: ${preExistingVideo}`)
-  console.log(`[reel] usando video pre-existente: ${preExistingVideo}`)
-  product = { id: null, nombre: 'Merkao', ciudad: null, precio: null, imagenes: [] }
-} else {
-  console.log('[reel] (1/6) Productos candidatos de Supabase…')
-  const candidates = await fetchProductCandidates(SUPABASE_URL, SUPABASE_KEY)
-  if (candidates.length === 0) bail('Sin productos activos en Supabase')
-  console.log(`[reel]     ${candidates.length} candidatos shuffled`)
-
-  tmpDir = resolve(tmpdir(), 'merkao-reel-' + Date.now())
-  mkdirSync(tmpDir, { recursive: true })
-
-  // Estrategia v3 (regla del usuario): NO usar paisajes genéricos.
-  //   (a) Si el producto tiene imágenes REALES (no picsum/placeholder),
-  //       usarlas directo — son las del vendedor.
-  //   (b) Si solo tiene placeholders, buscar en Unsplash con queries
-  //       ESTRICTAS (context queries o nombre+peru con ≥2 palabras).
-  //       Si Unsplash no devuelve nada en queries estrictas → SKIP el
-  //       producto y probar el siguiente (NO caer a fallbacks genéricos).
-  //   (c) Si tras N intentos ningún producto pasa los filtros, error.
-  // Los candidatos vienen ordenados con productos reales PRIMERO.
-  const UNSPLASH_KEY = stripWs(process.env.UNSPLASH_ACCESS_KEY)
-  console.log('[reel] (2/6) Seleccionando imágenes (real-first, strict-match)…')
-
-  const MAX_ATTEMPTS = Math.min(candidates.length, 10)
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const cand = candidates[attempt]
-    const hasReal = cand.realImageUrls.length > 0
-    console.log(
-      `[reel]   intento ${attempt + 1}/${MAX_ATTEMPTS}: "${cand.nombre}"` +
-        (cand.ciudad ? ` · ${cand.ciudad}` : '') +
-        ` · ${hasReal ? `${cand.realImageUrls.length} imagen(es) REAL(es)` : 'solo placeholders'}`,
-    )
-
-    let paths = []
-    let sourceUsed = null
-
-    // (a) Imágenes reales del vendedor — prioridad absoluta
-    if (hasReal) {
-      paths = await downloadUrlList(cand.realImageUrls, tmpDir, 'product')
-      if (paths.length > 0) sourceUsed = 'supabase_real'
-      else console.log('[reel]     ✗ imágenes reales no descargaron, probando Unsplash…')
-    }
-
-    // (b) Unsplash STRICT — solo si no hay reales o reales fallaron
-    if (paths.length === 0 && UNSPLASH_KEY) {
-      try {
-        const found = await findUnsplashImagesForProduct(cand, UNSPLASH_KEY, 3)
-        if (found && found.photos.length > 0) {
-          paths = await downloadUnsplashPhotos(found.photos, tmpDir)
-          if (paths.length > 0) {
-            unsplashMeta = {
-              query: found.query,
-              photo_ids: found.photos.map((p) => p.id),
-              photographers: found.photos.map((p) => p.user?.name || null),
-            }
-            sourceUsed = `unsplash:${found.query}`
-            console.log(`[reel]     ✓ Unsplash estricto "${found.query}" → ${paths.length} imgs`)
-          }
-        } else {
-          console.log(
-            '[reel]     ✗ Unsplash sin match estricto para este producto, skip',
-          )
-        }
-      } catch (e) {
-        console.warn(`[reel]     ⚠ Unsplash error: ${e.message}`)
-      }
-    }
-
-    if (paths.length > 0) {
-      product = cand
-      imagePaths = paths
-      console.log(`[reel]     ✓ usando ${sourceUsed} (${paths.length} imgs)`)
-      break
-    }
-    console.log('[reel]   ✗ sin imágenes que correspondan al producto, siguiente…')
-  }
-  if (!product) {
-    bail(
-      'Ningún producto pasó los filtros tras ' +
-        MAX_ATTEMPTS +
-        ' intentos. ' +
-        'Verificar que existan productos en Supabase con imágenes reales O ' +
-        'productos cuyo nombre matchee CONTEXT_QUERIES (chompa, vestido, ' +
-        'quinua, cafe, pisco, etc).',
-    )
-  }
-
+let grupos = []
+try {
+  grupos = await fetchCatalogo(SUPABASE_URL, SUPABASE_KEY)
+} catch (e) {
+  bail(`No se pudo leer el catálogo de Merkao: ${e.message}`)
+}
+const historial = historialComun(readJson(POST_STATE_PATH, { history: [] }), state)
+const product = productoForzado
+  ? grupos.map((g) => g.producto).find((p) => p.id === productoForzado) ?? bail(`--producto=${productoForzado} no es un producto publicable`)
+  : productoDelDia(grupos, historial, todayPeru)
+if (!product) {
   console.log(
-    `[reel]     ✓ producto final: "${product.nombre}"` +
-      (product.ciudad ? ` · ${product.ciudad}` : '') +
-      ` · total ${precioReel(product)?.total ?? '?'}` +
-      ` · ${imagePaths.length} imagen(es)`,
+    `[reel] ${todayPeru}: no hay producto disponible (sin productos con foto o todos salieron ` +
+      `en los últimos ${DIAS_SIN_REPETIR} días). Hoy no hay reel.`,
   )
+  log(`SKIP no_product date=${todayPeru}`)
+  process.exit(0)
+}
+console.log(`[reel] producto del día: "${product.nombre}" · ${linkProducto(product)} · ${product.fotos.length} foto(s)`)
 
-  // (3) Voz: TTS del anuncio del producto
-  console.log('[reel] (3/6) Generando voz del anuncio…')
-  voicePath = join(tmpDir, 'voice.mp3')
-  const voiceText = buildVoiceoverText(product)
-  console.log(`[reel]     texto (${voiceText.length} chars): "${voiceText.slice(0, 70)}…"`)
-  try {
-    const provider = await generateVoiceover(voiceText, voicePath)
-    console.log(`[reel]     ✓ voz generada (${provider}, ${statSync(voicePath).size} bytes)`)
-  } catch (e) {
-    console.warn(`[reel]     ⚠ TTS falló: ${e.message} — sigo sin voz`)
-    voicePath = null
-  }
-
-  videoPath = join(tmpDir, 'reel.mp4')
-  console.log(`[reel] (4/6) ffmpeg → ${videoPath}`)
-  const t0 = Date.now()
-  await generateReel({ imagePaths, voicePath, videoPath, product, tmpDir })
-  console.log(`[reel]     ✓ ${statSync(videoPath).size} bytes en ${Date.now() - t0}ms`)
+tmpDir = resolve(tmpdir(), 'merkao-reel-' + Date.now())
+mkdirSync(tmpDir, { recursive: true })
+imagePaths = await downloadUrlList(product.fotos.slice(0, MAX_IMAGES_PER_REEL), tmpDir, 'product')
+if (imagePaths.length === 0) {
+  log(`ERROR product_photos_unavailable product=${product.id}`)
+  bail(`No se pudo descargar ninguna foto de "${product.nombre}". Hoy no hay reel.`)
 }
 
+console.log('[reel] Generando voz del anuncio…')
+voicePath = join(tmpDir, 'voice.mp3')
+const voiceText = buildVoiceoverText(product)
+console.log(`[reel]     texto (${voiceText.length} chars): "${voiceText}"`)
+try {
+  const provider = await generateVoiceover(voiceText, voicePath)
+  console.log(`[reel]     ✓ voz generada (${provider}, ${statSync(voicePath).size} bytes)`)
+} catch (e) {
+  console.warn(`[reel]     ⚠ TTS falló: ${e.message} — sigo sin voz`)
+  voicePath = null
+}
+
+videoPath = join(tmpDir, 'reel.mp4')
+console.log(`[reel] ffmpeg → ${videoPath}`)
+const t0 = Date.now()
+await generateReel({ imagePaths, voicePath, videoPath, product, tmpDir })
+console.log(`[reel]     ✓ ${statSync(videoPath).size} bytes en ${Date.now() - t0}ms`)
+
+
 if (dryRun) {
+  console.log('[reel] caption FB:\n───────────────────────────────────────')
+  console.log(buildCaption(product, { hashtags: false }))
+  console.log('───────────────────────────────────────')
   console.log('[reel] --dry-run → no se sube. Video en:', videoPath)
-  log(`DRY_RUN video=${videoPath} product=${product.id || 'preexisting'}`)
   process.exit(0)
 }
 
@@ -480,6 +242,7 @@ const histEntry = {
     nombre: product.nombre,
     ciudad: product.ciudad,
     precio: product.precio,
+    link: linkProducto(product),
   },
   ig: igResult,
   fb: fbResult,
@@ -513,15 +276,6 @@ if (hayError) process.exitCode = 1
 function igApiBase(token) {
   const host = token.startsWith('IG') ? 'graph.instagram.com' : 'graph.facebook.com'
   return `https://${host}/${IG_API_VERSION}`
-}
-
-function parseEnv(text) {
-  const out = {}
-  for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*)\s*$/)
-    if (m) out[m[1]] = m[2].replace(/^["']|["']$/g, '')
-  }
-  return out
 }
 
 function dateInTz(d, tz) {
@@ -604,102 +358,6 @@ function findFont(bold) {
       ]
   for (const p of cands) if (existsSync(p)) return p
   throw new Error('No se encontró ninguna fuente del sistema para drawtext')
-}
-
-// ── Supabase ──────────────────────────────────────────────────
-// Detecta URLs de placeholder (picsum.photos, placeholder.com, etc.). Estas
-// imágenes no corresponden al producto real → no se deben usar para el reel.
-function isPlaceholderUrl(url) {
-  return /picsum\.photos|placeholder\.com|placehold\.co|via\.placeholder|dummyimage/i.test(
-    url || '',
-  )
-}
-
-// Trae todos los productos activos con imágenes y los devuelve ordenados por prioridad:
-//   1) Vendedor real (tiene tienda) + foto real subida → prioridad absoluta
-//   2) Si ningún vendedor real tiene foto → muestras con imagen real
-//   3) Último recurso: muestras solo con placeholder (Unsplash fallback)
-// "Vendedor real" = registrado en la tabla tiendas, igual que post-facebook.mjs.
-async function fetchProductCandidates(supabaseUrl, anonKey) {
-  const prodUrl = new URL(supabaseUrl.replace(/\/+$/, '') + '/rest/v1/productos')
-  prodUrl.searchParams.set('select', 'id,nombre,ciudad,precio,costo_envio,imagenes,vendedor_id')
-  prodUrl.searchParams.set('estado', 'eq.activo')
-  prodUrl.searchParams.set('imagenes', 'not.is.null')
-  prodUrl.searchParams.set('limit', '20')
-
-  const tiendasUrl = new URL(supabaseUrl.replace(/\/+$/, '') + '/rest/v1/tiendas')
-  tiendasUrl.searchParams.set('select', 'id')
-
-  const headers = { apikey: anonKey, Authorization: `Bearer ${anonKey}` }
-  const [rP, rT] = await Promise.all([
-    fetch(prodUrl, { headers }),
-    fetch(tiendasUrl, { headers }),
-  ])
-  if (!rP.ok) {
-    const body = await rP.text().catch(() => '')
-    throw new Error(`supabase ${rP.status}: ${body.slice(0, 200)}`)
-  }
-  const rows = await rP.json()
-  const withImgs = (Array.isArray(rows) ? rows : []).filter(
-    (p) => Array.isArray(p.imagenes) && p.imagenes.length > 0,
-  )
-
-  // Vendedores reales = registrados en tabla tiendas
-  const realVendorIds = new Set()
-  if (rT.ok) {
-    const tRows = await rT.json().catch(() => [])
-    for (const t of tRows) realVendorIds.add(String(t.id))
-  }
-
-  // Clasificar en tres grupos
-  const realVendorConFoto   = []  // vendedor real + foto real (no placeholder)
-  const muestraConFotoReal  = []  // muestra/demo + foto real
-  const soloPlaceholder     = []  // cualquiera + solo placeholder
-
-  for (const p of withImgs) {
-    const isRealVendor = p.vendedor_id && realVendorIds.has(String(p.vendedor_id))
-    const hasRealPhoto = p.imagenes.some((url) => !isPlaceholderUrl(url))
-    if (isRealVendor && hasRealPhoto) {
-      realVendorConFoto.push(p)
-    } else if (hasRealPhoto) {
-      muestraConFotoReal.push(p)
-    } else {
-      soloPlaceholder.push(p)
-    }
-  }
-
-  const shuffle = (arr) => {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[arr[i], arr[j]] = [arr[j], arr[i]]
-    }
-  }
-  shuffle(realVendorConFoto)
-  shuffle(muestraConFotoReal)
-  shuffle(soloPlaceholder)
-
-  // Prioridad absoluta: si hay vendedores reales con foto, SOLO ellos.
-  // Si no, fallback a muestras (con foto real primero, placeholder después).
-  const ordered = realVendorConFoto.length > 0
-    ? realVendorConFoto
-    : [...muestraConFotoReal, ...soloPlaceholder]
-
-  console.log(
-    `[reel]     real+foto: ${realVendorConFoto.length}, ` +
-    `muestra+foto: ${muestraConFotoReal.length}, ` +
-    `placeholder: ${soloPlaceholder.length}` +
-    (realVendorConFoto.length > 0 ? ' → prioridad absoluta: reales' : ' → fallback: muestras'),
-  )
-
-  return ordered.map((p) => ({
-    id: p.id,
-    nombre: p.nombre,
-    ciudad: p.ciudad,
-    precio: typeof p.precio === 'number' ? p.precio : Number(p.precio) || null,
-    costoEnvio: Number(p.costo_envio) || 0,
-    imagenes: p.imagenes.slice(0, MAX_IMAGES_PER_REEL),
-    realImageUrls: p.imagenes.filter((url) => !isPlaceholderUrl(url)).slice(0, MAX_IMAGES_PER_REEL),
-  }))
 }
 
 // Descarga al disco. Throws con detalle si no es 200 o el body es chico/HTML
@@ -1007,19 +665,15 @@ function runFfmpeg(bin, args) {
 }
 
 // ── Caption ───────────────────────────────────────────────────
+// Datos reales del producto (nombre, ciudad, precio, link) + pie de temporada.
 function buildCaption(p, { hashtags }) {
-  const lines = []
-  lines.push(`🛍️ ${p.nombre}${p.ciudad ? ` · ${p.ciudad}` : ''}`)
-  const precio = precioReel(p)
-  if (precio) lines.push(precio.caption)
-  lines.push('')
   const archivo = JSON.parse(readFileSync(resolve(__dirname, '..', 'posts', 'variants.json'), 'utf8'))
-  lines.push(textosDeTemporada(archivo, dateInTz(new Date(), TIMEZONE)).pieReel)
-  if (hashtags) {
-    lines.push('')
-    lines.push(IG_HASHTAGS)
-  }
-  return lines.join('\n')
+  const { pieReel } = textosDeTemporada(archivo, dateInTz(new Date(), TIMEZONE))
+  return captionReel({ producto: p, pie: pieReel, hashtags })
+}
+
+function readJson(path, fallback) {
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -1268,186 +922,6 @@ async function upload0x0(buf) {
 }
 
 // ══════════════════════════════════════════════════════════════
-//                    UNSPLASH PRODUCT IMAGES
-// ══════════════════════════════════════════════════════════════
-// Las imágenes Supabase son placeholders picsum.photos que NO corresponden
-// al producto. Buscamos en Unsplash con queries derivados del nombre del
-// producto + ciudad, con fallback chain de más específico a más genérico.
-
-function cleanProductName(s) {
-  return s
-    .split(',')[0]
-    .replace(/\([^)]*\)/g, '')
-    .replace(/—/g, ' ') // em-dash como separador (no corta el sufijo "— Molido")
-    .replace(/\b\d+\s*(kg|g|ml|l|cm|m|mm|gb|tb|pack)\b/gi, '')
-    .replace(/\bx\s*\d+\b/gi, '')
-    .replace(/[\d/"']/g, ' ')
-    .replace(/-/g, ' ') // shipibo-conibo → shipibo conibo
-    .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .split(/\s+/).filter((w) => w && !STOP_WORDS.has(w))
-    .join(' ')
-}
-
-// Devuelve array de queries en orden de relevancia descendente.
-// Estrategia: probar primero queries con sesgo peruano (mejor match para
-// productos artesanales/tradicionales), luego queries sin "peru" (mejor para
-// tech/marcas internacionales donde "peru" puebla con paisajes irrelevantes).
-// Chain ESTRICTA — SOLO queries de CONTEXT_QUERIES (curadas a mano).
-// Sin fallbacks a top-N+peru porque Unsplash search es OR-loose y eso
-// devuelve cualquier foto de Perú tagueada con una de esas palabras (ej:
-// "retablo ayacuchano peru" matcheó paisaje Millpu de Ayacucho — bug crítico).
-// Si ninguna de las primeras 3 palabras del producto está en CONTEXT_QUERIES
-// → skip producto. Multi-palabra captura cosas como "Cuadro shipibo-conibo"
-// donde "shipibo" da queries más específicas que "cuadro".
-// Analiza el nombre completo y devuelve { bases, modifiers } detectados.
-// `bases` son palabras conocidas en CONTEXT_QUERIES/RELEVANCE_KEYWORDS
-// (cacao, vestido, quinua…). `modifiers` son palabras en MODIFIER_KEYWORDS
-// (polvo, molido, tostado, blanca…). Detecta hasta 5 palabras del nombre.
-function analyzeProductName(product) {
-  const words = cleanProductName(product.nombre).split(/\s+/).slice(0, 5)
-  const bases = []
-  const modifiers = []
-  for (const w of words) {
-    const wen = ES_EN_MAP[w] || null
-    if (CONTEXT_QUERIES[w] || (wen && CONTEXT_QUERIES[wen]) || RELEVANCE_KEYWORDS[w] || (wen && RELEVANCE_KEYWORDS[wen])) {
-      bases.push(w)
-    }
-    if (MODIFIER_KEYWORDS[w]) {
-      modifiers.push(w)
-    }
-  }
-  return { bases, modifiers, words }
-}
-
-function buildUnsplashStrictChain(product) {
-  const { bases, modifiers } = analyzeProductName(product)
-  const chain = []
-
-  // (1) Queries ESPECÍFICAS por (base, modificador). Más relevantes que las
-  //     genéricas — muestran el producto en el estado/forma correcto.
-  for (const base of bases) {
-    const baseEn = ES_EN_MAP[base] || null
-    for (const mod of modifiers) {
-      for (const key of [`${base},${mod}`, baseEn && `${baseEn},${mod}`]) {
-        if (key && SPECIFIC_QUERIES[key]) {
-          for (const q of SPECIFIC_QUERIES[key]) chain.push(q)
-        }
-      }
-    }
-  }
-
-  // (2) CONTEXT_QUERIES genéricas por base, en reversa (modificadores
-  //     antes que categorías genéricas — 'shipibo' antes que 'cuadro').
-  for (const base of bases.slice().reverse()) {
-    const baseEn = ES_EN_MAP[base] || null
-    const ctx = CONTEXT_QUERIES[base] || (baseEn && CONTEXT_QUERIES[baseEn]) || []
-    for (const q of ctx) chain.push(q)
-  }
-
-  return [...new Set(chain)]
-}
-
-// Devuelve { base, modifier } — listas de keywords. Para que una foto sea
-// relevante debe matchear AL MENOS UNA keyword de CADA lista no-vacía
-// (AND-of-ORs). Así "cacao en polvo" exige tanto cocoa/cacao/chocolate como
-// powder/ground/bowl en el alt_description.
-function getRelevanceCategories(product) {
-  const { bases, modifiers } = analyzeProductName(product)
-  const baseKws = []
-  for (const base of bases) {
-    const baseEn = ES_EN_MAP[base] || null
-    baseKws.push(base)
-    if (baseEn) baseKws.push(baseEn)
-    const extra = RELEVANCE_KEYWORDS[base] || (baseEn && RELEVANCE_KEYWORDS[baseEn]) || []
-    for (const k of extra) baseKws.push(k)
-  }
-  const modKws = []
-  for (const mod of modifiers) {
-    for (const k of MODIFIER_KEYWORDS[mod] || []) modKws.push(k)
-  }
-  return {
-    base: [...new Set(baseKws.filter(Boolean).map((s) => s.toLowerCase()))],
-    modifier: [...new Set(modKws.filter(Boolean).map((s) => s.toLowerCase()))],
-  }
-}
-
-function isPhotoRelevant(photo, categories) {
-  const { base, modifier } = categories
-  if (base.length === 0) return false // sin base, no podemos validar
-  const text = (
-    (photo.alt_description || '') +
-    ' ' +
-    (photo.description || '')
-  ).toLowerCase()
-  const baseMatch = base.some((kw) => text.includes(kw))
-  if (!baseMatch) return false
-  // Si hay modificadores, EXIGIR que la foto mencione al menos uno
-  if (modifier.length > 0) {
-    return modifier.some((kw) => text.includes(kw))
-  }
-  return true
-}
-
-async function findUnsplashImagesForProduct(product, accessKey, count) {
-  const chain = buildUnsplashStrictChain(product)
-  if (chain.length === 0) {
-    console.log(`[reel]     producto sin CONTEXT_QUERIES match — skip`)
-    return null
-  }
-  const cats = getRelevanceCategories(product)
-  console.log(
-    `[reel]     base: [${cats.base.slice(0, 6).join(', ')}]` +
-      (cats.modifier.length > 0 ? ` ∧ mod: [${cats.modifier.join(', ')}]` : ''),
-  )
-  for (const query of chain) {
-    const u = new URL('https://api.unsplash.com/search/photos')
-    u.searchParams.set('query', query)
-    u.searchParams.set('per_page', String(Math.min(count * 8, 30)))
-    u.searchParams.set('orientation', 'portrait')
-    u.searchParams.set('content_filter', 'high')
-    const r = await fetch(u, {
-      headers: { Authorization: `Client-ID ${accessKey}`, 'Accept-Version': 'v1' },
-    })
-    if (!r.ok) {
-      const body = await r.text().catch(() => '')
-      throw new Error(`unsplash ${r.status}: ${body.slice(0, 200)}`)
-    }
-    const j = await r.json()
-    const results = Array.isArray(j?.results) ? j.results : []
-    if (results.length === 0) {
-      console.log(`[reel]     query "${query}" → 0 hits`)
-      continue
-    }
-    const relevant = results.filter((p) => isPhotoRelevant(p, cats))
-    console.log(
-      `[reel]     query "${query}" → ${results.length} hits, ${relevant.length} relevantes`,
-    )
-    if (relevant.length > 0) {
-      const shuffled = [...relevant].sort(() => Math.random() - 0.5)
-      return { query, photos: shuffled.slice(0, count) }
-    }
-  }
-  return null
-}
-
-async function downloadUnsplashPhotos(photos, tmpDir) {
-  const paths = []
-  for (let i = 0; i < photos.length; i++) {
-    const p = join(tmpDir, `unsplash-${i}.jpg`)
-    try {
-      await downloadTo(photos[i].urls.regular, p)
-      paths.push(p)
-    } catch (e) {
-      console.warn(`[reel]     ⚠ unsplash imagen ${i + 1} falló: ${e.message}`)
-    }
-  }
-  return paths
-}
-
-// ══════════════════════════════════════════════════════════════
-//                    VOICEOVER (TTS)
-// ══════════════════════════════════════════════════════════════
 // Genera el voz anuncio del producto. Provider:
 //   1) ElevenLabs si ELEVENLABS_API_KEY está seteada (mejor calidad, voz natural)
 //   2) Google Translate TTS si no (gratis, sin auth, ~200 char por request)
@@ -1456,16 +930,7 @@ async function downloadUnsplashPhotos(photos, tmpDir) {
 function buildVoiceoverText(product) {
   // Limpieza para TTS — el em-dash y caracteres especiales no se pronuncian.
   // También quitamos números pegados a unidades para que se lea natural.
-  const nombreLimpio = product.nombre
-    .replace(/—/g, ',')
-    .replace(/\//g, ' ')
-    .replace(/"/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    // Nombre hablado de 40 caracteres como máximo: primero se quita lo que va
-    // después de un guion y, si aún sobra, se corta entre palabras.
-    .replace(/^(?=.{41})(.+?)\s[–-]\s.*$/, '$1')
-    .replace(/^(.{1,40})(?:\s.*)?$/, '$1')
+  const nombreLimpio = nombreHablado(product.nombre)
   const ciudad = product.ciudad || 'el Perú'
   const precioFrase = precioReel(product)?.voz ?? ''
   // Corto a propósito: el video dura 15 s y lo que sobra se corta.
@@ -1473,7 +938,7 @@ function buildVoiceoverText(product) {
 }
 
 async function generateVoiceover(text, outPath) {
-  const elevenKey = stripWs(process.env.ELEVENLABS_API_KEY)
+  const elevenKey = process.env.ELEVENLABS_API_KEY
   if (elevenKey) {
     await ttsElevenLabs(text, outPath, elevenKey)
     return 'elevenlabs'
@@ -1487,7 +952,7 @@ async function generateVoiceover(text, outPath) {
 // y cálida en español. Override con ELEVENLABS_VOICE_ID si tenés plan paid
 // y querés voces premium como Rachel/Bella.
 async function ttsElevenLabs(text, outPath, apiKey) {
-  const voiceId = stripWs(process.env.ELEVENLABS_VOICE_ID) || 'EXAVITQu4vr4xnSDxMaL'
+  const voiceId = process.env.ELEVENLABS_VOICE_ID || 'EXAVITQu4vr4xnSDxMaL'
   const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
     method: 'POST',
     headers: {

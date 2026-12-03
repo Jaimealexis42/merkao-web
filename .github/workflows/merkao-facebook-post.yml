@@ -1,13 +1,17 @@
 name: Merkao Facebook + Instagram daily (post + reel)
 
-# 1) Postea 1 variante por día a la Page de Merkao (FB) y a @merkao_marketplace
-#    (IG) — texto + imagen producto.
-# 2) Genera y publica 1 Reel diario (15s, 1080x1920) en IG + FB con un producto
-#    random + Ken Burns + texto animado.
+# 1) Post de foto diario en FB + IG: texto de marca (posts/variants.json) y, si hay
+#    producto del día, su foto real + nombre + precio + link merkao.org/productos/<id>.
+#    Sin producto disponible → solo texto de marca con el logo de Merkao.
+# 2) Reel diario (15s, 1080x1920) del MISMO producto del día, con sus fotos reales.
+#    Sin producto disponible → ese día no hay reel.
+# Reglas: solo productos activos de merkao.org con foto; duplicados cuentan como uno;
+# un producto no se repite antes de 7 días (meta-api/catalogo.mjs). Nada de stock.
 # Cron en UTC: 13:00 UTC == 08:00 America/Lima (Perú no tiene DST).
 #
 # Estructura esperada en el repo:
-#   meta-api/post-facebook.mjs   ← lee variants.json y postea texto+foto en FB+IG
+#   meta-api/post-facebook.mjs   ← texto de marca + producto del día (o logo) en FB+IG
+#   meta-api/catalogo.mjs        ← qué productos se pueden publicar y cuál toca hoy
 #   meta-api/create-reel.mjs     ← genera reel con ffmpeg y publica en FB+IG
 #   meta-api/assets/logo.png     ← logo overlay para el reel (opcional)
 #   meta-api/assets/bgm.mp3      ← audio de fondo (opcional; sino silencio)
@@ -22,9 +26,8 @@ name: Merkao Facebook + Instagram daily (post + reel)
 #   META_IG_ACCESS_TOKEN            (opcional — long-lived IG token de graph.instagram.com,
 #                                    flujo "Instagram API with Instagram Login". Dura 60d:
 #                                    refrescar con GET /refresh_access_token antes de expirar)
-#   SUPABASE_URL                    (opcional — usa productos reales en vez de Unsplash)
-#   SUPABASE_ANON_KEY               (opcional — anon JWT del proyecto)
-#   UNSPLASH_ACCESS_KEY             (opcional — busca imágenes temáticas en el reel)
+#   SUPABASE_URL                    (obligatorio — catálogo de productos reales)
+#   SUPABASE_ANON_KEY               (obligatorio — anon JWT del proyecto)
 #   ELEVENLABS_API_KEY              (opcional — TTS de mejor calidad. Sin esto, gTTS gratis)
 #   ELEVENLABS_VOICE_ID             (opcional — voice id. Default: Rachel 21m00...WAM)
 #   ANTHROPIC_API_KEY               (para futura regeneración de variantes)
@@ -102,7 +105,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
         run: |
           ARGS=""
           if [ "${{ github.event.inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
@@ -121,7 +123,6 @@ jobs:
           META_IG_ACCESS_TOKEN: ${{ secrets.META_IG_ACCESS_TOKEN }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
         run: |
