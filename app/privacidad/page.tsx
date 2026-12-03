@@ -74,8 +74,9 @@ export default function PrivacidadPage() {
                 departamento, referencias.
               </li>
               <li>
-                <strong>Datos de pago:</strong> los pagos se procesan a través del proveedor{' '}
-                <strong>Culqi</strong> (Compañía Incubadora de Soluciones Móviles S.A.).{' '}
+                <strong>Datos de pago:</strong> los pagos hechos en el checkout de Merkao se
+                procesan a través de <strong>Culqi</strong> (Compañía Incubadora de Soluciones
+                Móviles S.A.) y se hacen a Merkao, nunca directamente al vendedor.{' '}
                 <em>
                   Merkao no almacena ni tiene acceso al número completo de tarjeta, código
                   de seguridad ni fecha de vencimiento.
@@ -90,8 +91,8 @@ export default function PrivacidadPage() {
               </li>
               <li>
                 <strong>Para vendedores:</strong> adicionalmente, RUC o constancia de
-                inscripción, datos de cuenta bancaria para liquidaciones, información del
-                catálogo de productos.
+                inscripción, datos de la cuenta bancaria a su nombre (incluido el CCI) a la
+                que Merkao les transfiere sus ventas, información del catálogo de productos.
               </li>
             </ul>
           </article>
@@ -193,8 +194,8 @@ export default function PrivacidadPage() {
             </p>
             <ul>
               <li>
-                <strong>Culqi</strong> (Compañía Incubadora de Soluciones Móviles S.A.) — procesamiento de pagos con tarjeta, Yape y
-                otros medios.
+                <strong>Culqi</strong> (Compañía Incubadora de Soluciones Móviles S.A.) — procesamiento de los pagos
+                hechos en el checkout de Merkao.
               </li>
               <li>
                 <strong>Supabase Inc.</strong> — almacenamiento de la base de datos

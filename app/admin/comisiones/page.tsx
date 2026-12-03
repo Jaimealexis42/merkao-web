@@ -424,8 +424,8 @@ export default function AdminComisionesPage() {
                 {confirmPay.pago_vendedor.cci && (
                   <div><span style={{ color: '#52607a' }}>CCI:</span> <code style={{ fontSize: 12 }}>{confirmPay.pago_vendedor.cci}</code></div>
                 )}
-                {confirmPay.pago_vendedor.yape_plin && (
-                  <div><span style={{ color: '#52607a' }}>Yape/Plin:</span> {confirmPay.pago_vendedor.yape_plin}</div>
+                {!confirmPay.pago_vendedor.cci && (
+                  <div style={{ color: '#B42318', fontWeight: 700 }}>Sin CCI registrado: no transferir hasta que el vendedor lo registre.</div>
                 )}
               </div>
             )}

@@ -1098,7 +1098,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
         <div className="mk-footer-bar">
           <span>© 2026 Merkao · {lang === 'en' ? 'Made in Peru' : lang === 'pt' ? 'Feito no Peru' : 'Hecho en Perú'}</span>
           <span>
-            {lang === 'en' ? 'We accept' : lang === 'pt' ? 'Aceitamos' : 'Aceptamos'}: Yape · Plin · Visa · Mastercard · {lang === 'en' ? 'Transfer' : lang === 'pt' ? 'Transferência' : 'Transferencia'}
+            {lang === 'en' ? 'We accept' : lang === 'pt' ? 'Aceitamos' : 'Aceptamos'}: Visa · Mastercard · American Express
           </span>
         </div>
       </footer>
@@ -1124,7 +1124,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
               Los productos que ves son de muestra. Estamos sumando vendedores para que muy pronto puedas comprar productos reales.
             </p>
             <a href="/register?role=vendedor" className="mk-btn mk-btn-primary mk-muestra-cta">
-              ¿Tenés un negocio? Registrate como vendedor →
+              ¿Tienes un negocio? Regístrate como vendedor →
             </a>
             <button className="mk-muestra-dismiss" onClick={() => setMuestraModal(false)}>
               Volver al catálogo

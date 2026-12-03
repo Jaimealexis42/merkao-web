@@ -35,6 +35,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'DB no disponible' }, { status: 500 })
   }
 
+  // Reservas de stock colgadas (pendiente_pago > 15 min): se cancelan y el
+  // trigger devuelve las unidades. Soft fail: no frena la liberación de escrow.
+  const { data: reservasVencidas, error: eReservas } = await admin.rpc('expirar_reservas_stock', {})
+  if (eReservas) console.error('[auto-release] expirar_reservas_stock falló:', eReservas.message)
+  else if (reservasVencidas) console.info('[auto-release] reservas de stock vencidas canceladas:', reservasVencidas)
+
   // Pedidos con estado='entregado' y entregado_at hace más de 7 días
   const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
 

@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/useAuth'
 import { Icon } from '@/lib/icons'
+import { errorCci, normalizarCci } from '@/lib/cci'
 
 const BANCOS = ['BCP', 'Interbank', 'BBVA', 'Scotiabank', 'BanBif', 'Caja Cusco', 'Otro']
 
@@ -11,7 +12,6 @@ type DatosPago = {
   banco: string
   num_cuenta: string
   cci: string
-  yape_plin: string
 }
 
 const EMPTY: DatosPago = {
@@ -19,7 +19,6 @@ const EMPTY: DatosPago = {
   banco: '',
   num_cuenta: '',
   cci: '',
-  yape_plin: '',
 }
 
 export default function DatosPagoPage() {
@@ -30,12 +29,14 @@ export default function DatosPagoPage() {
   const [guardando, setGuardando] = useState(false)
   const [exito, setExito]         = useState(false)
   const [error, setError]         = useState('')
+  // Merkao paga solo a una cuenta a nombre del vendedor (Términos §7).
+  const [cuentaPropia, setCuentaPropia] = useState(false)
 
   useEffect(() => {
     if (!user) return
     supabase
       .from('perfiles')
-      .select('nombre_titular, banco, num_cuenta, cci, yape_plin')
+      .select('nombre_titular, banco, num_cuenta, cci')
       .eq('id', user.id)
       .single()
       .then(({ data }) => {
@@ -45,8 +46,9 @@ export default function DatosPagoPage() {
             banco:          data.banco          ?? '',
             num_cuenta:     data.num_cuenta     ?? '',
             cci:            data.cci            ?? '',
-            yape_plin:      data.yape_plin      ?? '',
           })
+          // Si ya guardó un CCI antes, ya confirmó que la cuenta es suya.
+          setCuentaPropia(!!data.cci)
         }
         setLoading(false)
       })
@@ -58,25 +60,42 @@ export default function DatosPagoPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!user) return
-    setGuardando(true)
     setError('')
     setExito(false)
 
-    const { error: sbError } = await supabase.from('perfiles').upsert(
-      {
-        id:             user.id,
+    const cci = normalizarCci(form.cci)
+    const errCci = errorCci(cci)
+    if (errCci) {
+      setError(errCci)
+      return
+    }
+    if (!cuentaPropia) {
+      setError('Confirma que la cuenta está a tu nombre: Merkao solo paga a cuentas del propio vendedor.')
+      return
+    }
+    setGuardando(true)
+
+    // update (no upsert): el perfil se crea al registrarse
+    // (supabase/perfiles_backfill_y_registro.sql). Un upsert con solo estos
+    // campos falla porque Postgres exige nombre y email aunque la fila exista.
+    const { data: filas, error: sbError } = await supabase
+      .from('perfiles')
+      .update({
         nombre_titular: form.nombre_titular.trim() || null,
         banco:          form.banco          || null,
         num_cuenta:     form.num_cuenta.trim() || null,
-        cci:            form.cci.trim()        || null,
-        yape_plin:      form.yape_plin.trim()  || null,
+        cci,
         updated_at:     new Date().toISOString(),
-      },
-      { onConflict: 'id' },
-    )
+      })
+      .eq('id', user.id)
+      .select('id')
 
     if (sbError) {
+      console.error('[datos-pago] no se pudo guardar:', sbError.message)
       setError('No se pudieron guardar los datos: ' + sbError.message)
+    } else if (!filas || filas.length === 0) {
+      console.error('[datos-pago] el usuario no tiene fila en perfiles:', user.id)
+      setError('No encontramos tu perfil para guardar los datos. Escríbenos desde Contacto y lo resolvemos.')
     } else {
       setExito(true)
       setTimeout(() => setExito(false), 4000)
@@ -93,7 +112,7 @@ export default function DatosPagoPage() {
       <div className="mk-vmain-head">
         <div>
           <h1>Datos de pago</h1>
-          <p>Agrega tu cuenta bancaria y/o Yape/Plin para que Merkao pueda transferirte tus ingresos.</p>
+          <p>Merkao te paga solo por transferencia a una cuenta bancaria a tu nombre, registrada con su CCI.</p>
         </div>
       </div>
 
@@ -105,7 +124,8 @@ export default function DatosPagoPage() {
             <p style={{ fontSize: 14, fontWeight: 800, color: 'var(--navy)' }}>¿Cómo funciona el pago?</p>
             <p style={{ fontSize: 13, color: 'var(--ink)', margin: '4px 0 0', lineHeight: 1.5 }}>
               Cuando el comprador confirma la recepción de su pedido, el monto en escrow se libera y Merkao
-              lo transfiere a los datos que registras aquí en un plazo de 1–2 días hábiles.
+              lo transfiere a la cuenta bancaria que registras aquí en un plazo de 1–2 días hábiles. No pagamos
+              por Yape, Plin ni en efectivo.
             </p>
           </div>
         </div>
@@ -117,7 +137,7 @@ export default function DatosPagoPage() {
         <div className="mk-vpanel">
           <div className="mk-vpanel-head"><div><h3>Titular de la cuenta</h3></div></div>
           <div className="mk-vfield">
-            <label>Nombre completo del titular <span className="req">*</span></label>
+            <label>Nombre completo del titular (tú) <span className="req">*</span></label>
             <input
               type="text"
               name="nombre_titular"
@@ -153,7 +173,7 @@ export default function DatosPagoPage() {
               />
             </div>
             <div className="mk-vfield">
-              <label>CCI — Código de Cuenta Interbancario</label>
+              <label>CCI — Código de Cuenta Interbancario <span className="req">*</span></label>
               <input
                 type="text"
                 name="cci"
@@ -161,7 +181,8 @@ export default function DatosPagoPage() {
                 onChange={handleChange}
                 placeholder="20 dígitos — Ej. 00219100123456780112"
                 inputMode="numeric"
-                maxLength={20}
+                maxLength={26}
+                required
                 style={{ fontFamily: 'ui-monospace, Menlo, monospace' }}
               />
               <span className="mk-vfield-hint">Puedes ver tu CCI en la app de tu banco o en &ldquo;Mis cuentas&rdquo;.</span>
@@ -169,30 +190,21 @@ export default function DatosPagoPage() {
           </div>
         </div>
 
-        {/* Yape / Plin */}
+        {/* Cuenta a nombre del vendedor */}
         <div className="mk-vpanel">
-          <div className="mk-vpanel-head"><div><h3>Yape / Plin</h3></div></div>
-          <div className="mk-vfield">
-            <label>Número de celular registrado en Yape o Plin</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', padding: '0 14px', border: '1.5px solid var(--line)', borderRadius: 9, background: 'var(--bg)', color: 'var(--muted)', fontSize: 13, fontWeight: 700, flexShrink: 0 }}>
-                +51
-              </span>
-              <input
-                type="tel"
-                name="yape_plin"
-                value={form.yape_plin}
-                onChange={handleChange}
-                placeholder="9XX XXX XXX"
-                inputMode="numeric"
-                maxLength={9}
-                style={{ fontFamily: 'ui-monospace, Menlo, monospace' }}
-              />
-            </div>
-            <span className="mk-vfield-hint">
-              Solo para montos menores a S/ 2,000. Para importes mayores se usará transferencia bancaria.
+          <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13.5, color: 'var(--ink)', lineHeight: 1.5, cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={cuentaPropia}
+              onChange={(e) => setCuentaPropia(e.target.checked)}
+              required
+              style={{ marginTop: 3, width: 16, height: 16, flexShrink: 0 }}
+            />
+            <span>
+              Confirmo que esta cuenta bancaria está <strong>a mi nombre</strong>. Merkao no transfiere a
+              cuentas de terceros.
             </span>
-          </div>
+          </label>
         </div>
 
         {/* Mensajes */}

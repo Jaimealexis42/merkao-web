@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 }
 
 const STEPS: { icon: IconName; h: string; p: string }[] = [
-  { icon: 'card', h: 'Pagas', p: 'Compras y pagas con Yape, Plin, tarjeta o transferencia.' },
+  { icon: 'card', h: 'Pagas', p: 'Pagas en el checkout de Merkao. El dinero va a Merkao, no al vendedor.' },
   { icon: 'lock', h: 'Retenemos', p: 'Merkao guarda el dinero. El vendedor aún no lo recibe.' },
   { icon: 'truck', h: 'Envía', p: 'El vendedor despacha tu producto a todo el Perú.' },
   { icon: 'home', h: 'Confirmas', p: 'Recibes tu pedido y confirmas que está todo bien.' },
@@ -43,7 +43,7 @@ const FAQ = [
   {
     open: true,
     q: '¿Cuándo recibe el vendedor su dinero?',
-    a: 'El vendedor recibe el pago apenas el comprador confirma que recibió el producto en buen estado. Si el comprador no confirma, el pago se libera automáticamente a los 7 días de la entrega registrada.',
+    a: 'El vendedor recibe el pago apenas el comprador confirma que recibió el producto en buen estado. Si el comprador no confirma, el pago se libera automáticamente a los 7 días de la entrega registrada. Merkao le paga solo por transferencia a una cuenta bancaria a su nombre, registrada con su CCI.',
   },
   {
     open: false,
@@ -58,7 +58,12 @@ const FAQ = [
   {
     open: false,
     q: '¿Con qué métodos puedo pagar?',
-    a: 'Aceptamos Yape, Plin, tarjetas Visa/Mastercard y transferencia bancaria. Todos pasan por el Pago Escrow de Merkao.',
+    a: 'Con los que ves en el checkout al momento de pagar; hoy, tarjeta de crédito o débito (Visa, Mastercard y American Express). Todos los pagos se procesan a través de Culqi y se hacen a Merkao, nunca directamente al vendedor.',
+  },
+  {
+    open: false,
+    q: '¿Y si el vendedor me pide que le pague directamente?',
+    a: 'No lo hagas. El Pago Escrow solo protege los pagos hechos en el checkout de merkao.org. Si pagas directamente al vendedor (por Yape, Plin, transferencia o efectivo), esa operación queda fuera de Merkao: no está cubierta por el Pago Escrow y Merkao no interviene ni responde por ella. Los vendedores no pueden pedir pagos fuera de Merkao; si alguno te lo pide, avísanos desde Contacto.',
   },
 ]
 

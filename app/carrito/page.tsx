@@ -160,7 +160,7 @@ export default function CarritoPage() {
 
               <div className="mk-sm-pays">
                 <span>Aceptamos</span>
-                <div className="mk-sm-pays-list">Yape · Plin · Visa · Mastercard · Transferencia</div>
+                <div className="mk-sm-pays-list">Visa · Mastercard · American Express</div>
               </div>
             </aside>
 

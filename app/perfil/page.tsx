@@ -30,11 +30,9 @@ const ESTADO_META: Record<EstadoPedido, { label: string; tone: 'amber' | 'navy' 
   cancelado: { label: 'Cancelado',     tone: 'red',   icon: 'trash' },
 }
 
+// Solo lo que el checkout cobra hoy (Culqi, tarjeta). Agregar Yape cuando esté activo.
 const METODOS: { id: string; label: string; hint: string; icon: IconName }[] = [
-  { id: 'yape', label: 'Yape', hint: 'Billetera móvil', icon: 'zap' },
-  { id: 'plin', label: 'Plin', hint: 'Billetera móvil', icon: 'zap' },
-  { id: 'tarjeta', label: 'Visa / Mastercard', hint: 'Tokenizado por Culqi', icon: 'card' },
-  { id: 'transferencia', label: 'Transferencia bancaria', hint: 'BCP · BBVA · Interbank', icon: 'wallet' },
+  { id: 'tarjeta', label: 'Visa / Mastercard / American Express', hint: 'Tarjeta de crédito o débito, procesada por Culqi', icon: 'card' },
 ]
 
 function shortId(id: string) {

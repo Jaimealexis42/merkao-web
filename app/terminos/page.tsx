@@ -103,6 +103,10 @@ export default function TerminosPage() {
                 Respetar la propiedad intelectual de terceros y abstenerse de ofertar
                 productos prohibidos por ley.
               </li>
+              <li>
+                No solicitar ni aceptar pagos fuera de Merkao por productos publicados en
+                Merkao. Merkao puede suspender la cuenta de quien lo haga.
+              </li>
             </ul>
           </article>
 
@@ -149,9 +153,10 @@ export default function TerminosPage() {
               descuenta del monto que Merkao libera al vendedor a través del Pago Escrow.
             </p>
             <p>
-              Los pagos se procesan a través de <strong>Culqi</strong> (Compañía Incubadora
-              de Soluciones Móviles S.A.). Se aceptan tarjetas Visa, Mastercard y American
-              Express, además de Yape, Plin y otros medios habilitados por la pasarela.
+              Los medios de pago disponibles son los que se muestran en el checkout al
+              momento de pagar. Todos los pagos se procesan a través de{' '}
+              <strong>Culqi</strong> (Compañía Incubadora de Soluciones Móviles S.A.) y se
+              hacen a Merkao, nunca directamente al vendedor.
             </p>
           </article>
 
@@ -164,6 +169,17 @@ export default function TerminosPage() {
               registrada por el courier sin que el comprador haya formulado observaciones.
               Más detalles del proceso se encuentran en{' '}
               <Link href="/como-funciona-escrow">Cómo funciona el Pago Escrow</Link>.
+            </p>
+            <p>
+              Merkao paga al vendedor únicamente por transferencia a una cuenta bancaria a
+              su nombre, registrada con su CCI.
+            </p>
+            <p id="pagos-fuera-de-merkao">
+              <strong>Pagos fuera de Merkao.</strong> El Pago Escrow solo protege los pagos
+              realizados en el checkout de merkao.org. Si el comprador paga directamente al
+              vendedor (por ejemplo con Yape, Plin, transferencia o efectivo), esa operación
+              queda fuera de Merkao: no está cubierta por el Pago Escrow, y Merkao no
+              interviene ni responde por ella; la responsabilidad es únicamente del vendedor.
             </p>
           </article>
 
