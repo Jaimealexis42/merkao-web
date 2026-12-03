@@ -233,7 +233,7 @@ export default function VendedorDashboard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <Icon name="checkCircle" size={32} stroke={1.7} />
           <div style={{ flex: 1, minWidth: 240 }}>
-            <h3 style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>Sin comisiones — recibes el 100% de tu precio</h3>
+            <h3 style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>Sin comisión tus primeros 12 meses — recibes el 100% de tu precio</h3>
             <p style={{ fontSize: 13, color: 'rgba(255,255,255,.85)', margin: '4px 0 0' }}>
               Merkao cobra una tarifa de servicio del 3% al comprador. El precio que publicas es exactamente lo que ingresas por venta.
             </p>

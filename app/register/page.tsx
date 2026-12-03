@@ -28,7 +28,7 @@ const FEATS: Record<Rol, { title: string; tag: string; lead: string; feats: Feat
     title: 'Convierte lo que haces en un <b>negocio nacional</b>.',
     lead: 'Abre tu tienda gratis, vende a todo el Perú y recibe el 100% de tus ventas durante los primeros 12 meses.',
     feats: [
-      { icon: 'store', tone: 'brand', text: '0% de comisión — te quedas con todo' },
+      { icon: 'store', tone: 'brand', text: '0% de comisión por 12 meses — te quedas con todo' },
       { icon: 'shield', tone: 'green', text: 'Cobras seguro con Pago Escrow' },
       { icon: 'bars', tone: 'brand', text: 'Panel con estadísticas y pedidos' },
       { icon: 'truck', tone: 'brand', text: 'Vende a las 24 regiones del Perú' },

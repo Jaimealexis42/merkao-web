@@ -99,7 +99,7 @@ const S2_REGISTRO: Slide = {
   tag:    { es: '¿VENDES PRODUCTOS?', en: 'DO YOU SELL PRODUCTS?', pt: 'VOCÊ VENDE PRODUTOS?' },
   region: 'Regístrate gratis',
   title:  { es: ['Regístrate', 'en Merkao', '¡Es gratis!'], en: ['Sign up', 'on Merkao', "It's free!"], pt: ['Cadastre-se', 'no Merkao', 'É grátis!'] },
-  sub:    { es: 'Vende tus productos a todo el Perú sin comisiones', en: 'Sell your products across Peru without commissions', pt: 'Venda seus produtos em todo o Peru sem comissões' },
+  sub:    { es: 'Vende tus productos a todo el Perú, 12 meses sin comisión', en: 'Sell your products across Peru, commission-free for 12 months', pt: 'Venda seus produtos em todo o Peru, 12 meses sem comissão' },
   body:   { es: 'Crea tu tienda gratis hoy y empieza a vender mañana.', en: 'Create your free store today and start selling tomorrow.', pt: 'Crie sua loja grátis hoje e comece a vender amanhã.' },
   cta:    { es: 'Registrarme', en: 'Sign me up', pt: 'Cadastrar-me' },
   ctaHref: '/register',
@@ -111,7 +111,7 @@ const S4_REGISTRO: Slide = {
   tag:    { es: 'MERKAO NECESITA VENDEDORES', en: 'MERKAO NEEDS SELLERS', pt: 'MERKAO PRECISA DE VENDEDORES' },
   region: 'Gratis por 1 año',
   title:  { es: ['Vende en Merkao', 'gratis', '1 año entero'], en: ['Sell on Merkao', 'free for', 'a full year'], pt: ['Venda no Merkao', 'grátis', '1 ano inteiro'] },
-  sub:    { es: '0% comisión · Sin mensualidad · Sin contrato', en: '0% commission · No monthly fee · No contract', pt: '0% comissão · Sem mensalidade · Sem contrato' },
+  sub:    { es: '0% comisión por 12 meses · Sin mensualidad · Sin contrato', en: '0% commission for 12 months · No monthly fee · No contract', pt: '0% comissão por 12 meses · Sem mensalidade · Sem contrato' },
   body:   { es: 'Publica tus productos hoy y empieza a recibir pedidos de todo el Perú.', en: 'List your products today and start receiving orders from all over Peru.', pt: 'Publique seus produtos hoje e comece a receber pedidos de todo o Peru.' },
   cta:    { es: 'Registrarme', en: 'Sign me up', pt: 'Cadastrar-me' },
   ctaHref: '/register',
@@ -120,9 +120,9 @@ const S4_REGISTRO: Slide = {
 }
 const S5_PROV: Slide = {
   id: 's5-proveedores', theme: 'gold',
-  tag:    { es: 'VENDE SIN COMISIONES', en: 'SELL WITHOUT COMMISSIONS', pt: 'VENDA SEM COMISSÕES' },
+  tag:    { es: 'VENDE 12 MESES SIN COMISIÓN', en: 'SELL COMMISSION-FREE FOR 12 MONTHS', pt: 'VENDA 12 MESES SEM COMISSÃO' },
   region: 'Para productores y agricultores',
-  title:  { es: ['Vende tus', 'productos sin', 'comisiones'], en: ['Sell your', 'products without', 'commissions'], pt: ['Venda seus', 'produtos sem', 'comissões'] },
+  title:  { es: ['Vende 12 meses', 'sin comisión'], en: ['Sell 12 months', 'commission-free'], pt: ['Venda 12 meses', 'sem comissão'] },
   sub:    { es: 'Ideal para productores agrícolas y proveedores de alimentos', en: 'Ideal for agricultural producers and food suppliers', pt: 'Ideal para produtores agrícolas e fornecedores de alimentos' },
   body:   { es: 'Publica tus cosechas y productos en Merkao — gratis el primer año.', en: 'List your harvests and products on Merkao — free for the first year.', pt: 'Publique suas colheitas e produtos no Merkao — grátis no primeiro ano.' },
   cta:    { es: 'Quiero vender', en: 'I want to sell', pt: 'Quero vender' },
@@ -147,7 +147,7 @@ const S7_PROV: Slide = {
   tag:    { es: 'MERKAO BUSCA PROVEEDORES', en: 'MERKAO SEEKS SUPPLIERS', pt: 'MERKAO BUSCA FORNECEDORES' },
   region: 'Únete hoy',
   title:  { es: ['Merkao busca', 'proveedores', '· Únete hoy'], en: ['Merkao seeks', 'suppliers', '· Join today'], pt: ['Merkao busca', 'fornecedores', '· Junte-se hoje'] },
-  sub:    { es: 'Vende desde cualquier rincón del Perú, sin comisiones el primer año', en: 'Sell from any corner of Peru, without commissions the first year', pt: 'Venda de qualquer canto do Peru, sem comissões no primeiro ano' },
+  sub:    { es: 'Vende desde cualquier rincón del Perú, sin comisión los primeros 12 meses', en: 'Sell from any corner of Peru, commission-free for the first 12 months', pt: 'Venda de qualquer canto do Peru, sem comissão nos primeiros 12 meses' },
   body:   { es: 'Registra tu tienda gratis y empieza a recibir pedidos de todo el país.', en: 'Register your store for free and start receiving orders from all over the country.', pt: 'Registre sua loja gratuitamente e comece a receber pedidos de todo o país.' },
   cta:    { es: 'Quiero vender', en: 'I want to sell', pt: 'Quero vender' },
   ctaHref: '/register?role=vendedor',
@@ -309,7 +309,12 @@ function SkeletonCard() {
 
 /* ─────────────────────────── PÁGINA ─────────────────────────── */
 
-export default function Home() {
+interface HomeProps {
+  /** false si la persona cerró el banner del curso (cookie leída en el servidor). */
+  mostrarCursoIa: boolean
+}
+
+export default function Home({ mostrarCursoIa }: HomeProps) {
   const [slideIdx, setSlideIdx]               = useState(0)
   const [slideLocked, setSlideLocked]         = useState(false)
   const [busqueda, setBusqueda]               = useState('')
@@ -688,7 +693,7 @@ export default function Home() {
       </header>
 
       {/* Banner del curso de IA — debajo del encabezado, se puede cerrar por 7 días */}
-      <CursoIaBanner />
+      <CursoIaBanner inicialVisible={mostrarCursoIa} />
 
       {/* ══════════════════ MAIN ══════════════════ */}
       <main className="mk-main">
@@ -771,7 +776,7 @@ export default function Home() {
             <span className="mk-vendor-strip-ico"><Icon name="store" size={22} stroke={1.8} /></span>
             <div>
               <strong>Estamos sumando vendedores</strong>
-              <span>Si tienes un negocio y quieres vender en Merkao, regístrate — sin comisión los primeros meses.</span>
+              <span>Si tienes un negocio y quieres vender en Merkao, regístrate — sin comisión los primeros 12 meses.</span>
             </div>
           </div>
           <a href="/register?role=vendedor" className="mk-vendor-strip-cta">

@@ -1,14 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { CURSO_IA_COOKIE, CURSO_IA_MAX_AGE_SECONDS } from '@/lib/curso-ia'
 
 // Franja del curso "Automatiza tu trabajo con IA" en la portada.
-// Al cerrarla se guarda la fecha en localStorage y no vuelve a salir por 7 días.
-
-const STORAGE_KEY = 'mk_curso_ia_cerrado'
-const DIAS_OCULTO = 7
-const MS_OCULTO = DIAS_OCULTO * 24 * 60 * 60 * 1000
+// Al cerrarla se guarda una cookie de 7 días. El servidor la lee (app/page.tsx)
+// y ya no envía el banner, así la página no se mueve al cargar.
 
 const HREF_INFORMES = '/contacto?tipo=curso-ia'
 const EMAIL = 'contacto@merkao.org'
@@ -22,34 +20,18 @@ function registrarClic(origen: Origen): void {
   window.gtag('event', 'curso_ia_click', { origen, ubicacion: 'banner_portada' })
 }
 
-function estaOculto(): boolean {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return false
-    const cerradoEn = Number(raw)
-    if (!Number.isFinite(cerradoEn)) return false
-    return Date.now() - cerradoEn < MS_OCULTO
-  } catch {
-    // localStorage bloqueado (modo privado estricto): mostramos el banner.
-    return false
-  }
-}
-
 function guardarCierre(): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, String(Date.now()))
-  } catch {
-    // Sin localStorage el cierre solo dura esta visita.
-  }
+  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `${CURSO_IA_COOKIE}=1; Max-Age=${CURSO_IA_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${secure}`
 }
 
-export function CursoIaBanner() {
-  // null mientras hidrata, para no mostrarlo a quien ya lo cerró.
-  const [visible, setVisible] = useState<boolean | null>(null)
+interface CursoIaBannerProps {
+  /** Lo decide el servidor según la cookie de cierre. */
+  inicialVisible: boolean
+}
 
-  useEffect(() => {
-    setVisible(!estaOculto())
-  }, [])
+export function CursoIaBanner({ inicialVisible }: CursoIaBannerProps) {
+  const [visible, setVisible] = useState(inicialVisible)
 
   if (!visible) return null
 
