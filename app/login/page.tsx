@@ -67,7 +67,7 @@ export default function LoginPage() {
             </div>
             <div className="mk-auth-feat">
               <Icon name="store" size={20} stroke={2} />
-              <span>0% comisión para vendedores</span>
+              <span>0% comisión por 12 meses para vendedores</span>
             </div>
             <div className="mk-auth-feat">
               <Icon name="truck" size={20} stroke={2} />

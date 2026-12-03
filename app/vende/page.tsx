@@ -171,7 +171,7 @@ export default function VendePage() {
             <div className="vd-price-num">
               0%<small> comisión</small>
             </div>
-            <h3>Vende sin pagar comisiones</h3>
+            <h3>Vende 12 meses sin comisión</h3>
             <p>
               Durante los primeros 12 meses, te quedas con el 100% de tus ventas.
               Sin costos ocultos, sin mensualidad.

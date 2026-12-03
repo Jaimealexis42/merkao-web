@@ -12,6 +12,10 @@ export { PROVEEDOR }
 // español-PE. Actualizar manualmente cuando se modifique alguno de los textos.
 export const LEGAL_LAST_UPDATE_ISO = '2026-06-24'
 
+// /cookies tiene fecha propia: se actualizó al agregar la cookie técnica
+// mk_curso_ia_cerrado (banner del curso en la portada).
+export const COOKIES_LAST_UPDATE_ISO = '2026-12-03'
+
 export function formatLegalDate(iso: string = LEGAL_LAST_UPDATE_ISO): string {
   return new Date(iso + 'T12:00:00-05:00').toLocaleDateString('es-PE', {
     timeZone: 'America/Lima',

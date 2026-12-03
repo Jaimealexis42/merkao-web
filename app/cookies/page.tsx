@@ -6,7 +6,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteTopnav, SiteFootnav } from '@/components/SiteShell'
-import { PROVEEDOR, formatLegalDate } from '@/lib/legal'
+import { COOKIES_LAST_UPDATE_ISO, PROVEEDOR, formatLegalDate } from '@/lib/legal'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/cookies' },
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 }
 
 export default function CookiesPage() {
-  const fecha = formatLegalDate()
+  const fecha = formatLegalDate(COOKIES_LAST_UPDATE_ISO)
 
   return (
     <>
@@ -61,6 +61,10 @@ export default function CookiesPage() {
               </li>
               <li>Procesar el checkout y la confirmación del pedido.</li>
               <li>Aplicar medidas básicas de seguridad y prevención de fraude.</li>
+              <li>
+                Recordar por 7 días que cerraste un aviso de la portada
+                (cookie <code>mk_curso_ia_cerrado</code>).
+              </li>
             </ul>
 
             <h3 className="mk-legal-h3">Cookies analíticas (Google Analytics 4)</h3>

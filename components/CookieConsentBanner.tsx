@@ -21,7 +21,7 @@ export function CookieConsentBanner() {
           <strong>Usamos cookies.</strong>{' '}
           Las cookies técnicas (sesión, carrito, checkout) son necesarias para que
           Merkao funcione. Las cookies analíticas (Google Analytics) nos ayudan a
-          mejorar el sitio y solo se cargan si las aceptás. Más info en{' '}
+          mejorar el sitio y solo se cargan si las aceptas. Más info en{' '}
           <Link className="mk-cc-link" href="/cookies">Política de cookies</Link>{' y '}
           <Link className="mk-cc-link" href="/privacidad">Privacidad</Link>.
         </div>
