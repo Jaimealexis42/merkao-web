@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import "./globals.css";
 
-const manrope = Manrope({
-  subsets: ["latin"],
+// Manrope variable (200–800), subconjunto latino, guardada en el repo.
+// Antes venía de next/font/google y el build fallaba a veces al descargarla.
+// Fuente: @fontsource-variable/manrope 5.3.0 — licencia OFL 1.1 (app/fonts/Manrope-OFL.txt).
+const manrope = localFont({
+  src: "./fonts/Manrope-Variable-latin.woff2",
+  weight: "200 800",
+  style: "normal",
   display: "swap",
-  weight: ["400", "500", "600", "700", "800"],
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {

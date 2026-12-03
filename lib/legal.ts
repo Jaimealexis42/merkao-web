@@ -16,6 +16,10 @@ export const LEGAL_LAST_UPDATE_ISO = '2026-06-24'
 // mk_curso_ia_cerrado (banner del curso en la portada).
 export const COOKIES_LAST_UPDATE_ISO = '2026-12-03'
 
+// /terminos tiene fecha propia: se reescribió la sección 6 (tarifa al
+// comprador y comisión al vendedor) según lib/comisiones.ts.
+export const TERMINOS_LAST_UPDATE_ISO = '2026-12-03'
+
 export function formatLegalDate(iso: string = LEGAL_LAST_UPDATE_ISO): string {
   return new Date(iso + 'T12:00:00-05:00').toLocaleDateString('es-PE', {
     timeZone: 'America/Lima',

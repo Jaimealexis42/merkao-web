@@ -58,7 +58,7 @@ Migraciones SQL en `supabase/` (no numeradas — flat files). Tablas/dominios id
 | Token | Valor | Definición |
 |---|---|---|
 | Color de marca | `#F2700C` | `app/globals.css:8` — variable CSS `--brand` |
-| Fuente | **Manrope** | `app/layout.tsx:2` — `import { Manrope } from "next/font/google"` |
+| Fuente | **Manrope** (variable, local) | `app/layout.tsx` — `next/font/local` con `app/fonts/Manrope-Variable-latin.woff2` (no depende de Google al hacer build) |
 | Namespace CSS legal | `.mk-legal` | (paralelo al `.pi-legal` de PresupIA) |
 | Namespace cookie consent | `.mk-cc` | `app/globals.css` |
 

@@ -6,7 +6,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteTopnav, SiteFootnav } from '@/components/SiteShell'
-import { PROVEEDOR, formatLegalDate } from '@/lib/legal'
+import { PROVEEDOR, TERMINOS_LAST_UPDATE_ISO, formatLegalDate } from '@/lib/legal'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/terminos' },
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 }
 
 export default function TerminosPage() {
-  const fecha = formatLegalDate()
+  const fecha = formatLegalDate(TERMINOS_LAST_UPDATE_ISO)
 
   return (
     <>
@@ -116,7 +116,7 @@ export default function TerminosPage() {
             </ul>
           </article>
 
-          <article className="mk-legal-section">
+          <article className="mk-legal-section" id="precios-y-comisiones">
             <h2>6. Precios, comisiones y formas de pago</h2>
             <p>
               Los precios mostrados en el marketplace son fijados por cada vendedor y se
@@ -124,16 +124,34 @@ export default function TerminosPage() {
               envío se calculan y muestran antes de confirmar el pedido.
             </p>
             <p>
-              Merkao podrá cobrar al comprador una <strong>comisión de servicio
-              (buyer fee)</strong> de hasta el 3% del valor del pedido, la cual se mostrará
-              de forma desagregada en el checkout antes del pago. Asimismo, Merkao cobra al
-              vendedor una comisión sobre cada venta, según la categoría del producto, en
-              los términos publicados en el panel del vendedor.
+              <strong>Tarifa de servicio al comprador.</strong> Merkao cobra al comprador una
+              tarifa de servicio del <strong>3%</strong> sobre el precio del producto con
+              IGV. Se muestra por separado en el checkout, antes del pago. En compras desde
+              fuera del Perú puede aplicarse además un arancel de importación, que también
+              se muestra antes de pagar.
             </p>
             <p>
-              Los pagos se procesan a través de <strong>Culqi S.A.C.</strong>, autorizado
-              por el BCRP. Se aceptan tarjetas Visa, Mastercard, American Express, Yape,
-              Plin y otros medios habilitados por la pasarela.
+              <strong>Comisión al vendedor.</strong> Durante los primeros{' '}
+              <strong>doce (12) meses</strong>, contados desde la fecha en que el vendedor
+              crea su tienda en Merkao, la comisión es de <strong>0%</strong>. Vencido ese
+              plazo, Merkao cobra al vendedor una comisión por cada venta según la categoría
+              del producto:
+            </p>
+            <ul>
+              <li><strong>3%</strong>: Alimentos, Artesanías y Agrícola.</li>
+              <li><strong>5%</strong>: Ropa y Moda, Hogar y Otros.</li>
+              <li><strong>7%</strong>: Electrónicos y Autos y Motos.</li>
+            </ul>
+            <p>
+              La comisión se calcula sobre el precio del producto con IGV. No se aplica sobre
+              la tarifa de servicio del comprador, el costo de envío ni el arancel. Se toma
+              el porcentaje vigente en la fecha en que el comprador realiza el pago, y se
+              descuenta del monto que Merkao libera al vendedor a través del Pago Escrow.
+            </p>
+            <p>
+              Los pagos se procesan a través de <strong>Culqi</strong> (Compañía Incubadora
+              de Soluciones Móviles S.A.). Se aceptan tarjetas Visa, Mastercard y American
+              Express, además de Yape, Plin y otros medios habilitados por la pasarela.
             </p>
           </article>
 
@@ -149,7 +167,7 @@ export default function TerminosPage() {
             </p>
           </article>
 
-          <article className="mk-legal-section">
+          <article className="mk-legal-section" id="envios">
             <h2>8. Envíos y entrega</h2>
             <p>
               Los envíos se realizan a través de couriers asociados como{' '}
@@ -161,7 +179,7 @@ export default function TerminosPage() {
             </p>
           </article>
 
-          <article className="mk-legal-section">
+          <article className="mk-legal-section" id="devoluciones">
             <h2>9. Política de devoluciones y derecho de retracto</h2>
             <p>
               Conforme al artículo 59 de la Ley 29571, en las modalidades de venta fuera

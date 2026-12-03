@@ -7,10 +7,18 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-export default async function Page() {
+interface PageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}
+
+export default async function Page({ searchParams }: PageProps) {
   // Si la persona cerró el banner del curso, el servidor ya no lo envía:
   // así la página no se mueve al cargar.
   const cookieStore = await cookies()
   const mostrarCursoIa = !cookieStore.has(CURSO_IA_COOKIE)
-  return <HomeClient mostrarCursoIa={mostrarCursoIa} />
+  // /?orden=nuevos (link "Lo más nuevo" del pie): la lista arranca por fecha,
+  // sin pedir primero "más vistos" y luego corregir.
+  const { orden } = await searchParams
+  const ordenNuevosInicial = orden === 'nuevos'
+  return <HomeClient mostrarCursoIa={mostrarCursoIa} ordenNuevosInicial={ordenNuevosInicial} />
 }

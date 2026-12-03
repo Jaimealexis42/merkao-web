@@ -23,7 +23,26 @@ export function getPct(categoriaId: number): number {
 }
 
 /**
- * Comisión efectiva según meses desde el registro del vendedor.
+ * Meses de calendario completos entre `desde` y `hasta` (UTC).
+ * Un mes se cumple el mismo día y hora del mes siguiente. Si ese día no existe
+ * (31 ene → febrero; 29 feb → año no bisiesto), se cumple al empezar el mes
+ * posterior (1 de marzo). Nunca devuelve negativos.
+ */
+export function mesesCalendario(desde: Date, hasta: Date): number {
+  if (Number.isNaN(desde.getTime()) || Number.isNaN(hasta.getTime())) return 0
+  let meses = (hasta.getUTCFullYear() - desde.getUTCFullYear()) * 12
+            + (hasta.getUTCMonth() - desde.getUTCMonth())
+  // Aniversario del mes `meses`: Date.UTC desborda al mes siguiente si el día no existe.
+  const aniversario = Date.UTC(
+    desde.getUTCFullYear(), desde.getUTCMonth() + meses, desde.getUTCDate(),
+    desde.getUTCHours(), desde.getUTCMinutes(), desde.getUTCSeconds(), desde.getUTCMilliseconds(),
+  )
+  if (hasta.getTime() < aniversario) meses -= 1
+  return Math.max(0, meses)
+}
+
+/**
+ * Comisión efectiva según meses de calendario desde que el vendedor creó su tienda.
  * Devuelve 0 durante los primeros MESES_GRATIS meses.
  */
 export function comisionEfectiva(categoriaId: number, mesesActivo: number): number {

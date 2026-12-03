@@ -312,14 +312,18 @@ function SkeletonCard() {
 interface HomeProps {
   /** false si la persona cerró el banner del curso (cookie leída en el servidor). */
   mostrarCursoIa: boolean
+  /** true si se llegó con /?orden=nuevos (link "Lo más nuevo" del pie). */
+  ordenNuevosInicial: boolean
 }
 
-export default function Home({ mostrarCursoIa }: HomeProps) {
+export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) {
   const [slideIdx, setSlideIdx]               = useState(0)
   const [slideLocked, setSlideLocked]         = useState(false)
   const [busqueda, setBusqueda]               = useState('')
   const [categoriaSearch, setCategoriaSearch] = useState(0)
   const [categoriaFiltro, setCategoriaFiltro] = useState(0)
+  // 'Lo más nuevo' ordena por fecha de publicación; por defecto, por más vistos.
+  const [ordenNuevos, setOrdenNuevos]         = useState(ordenNuevosInicial)
   const [ciudadFiltro, setCiudadFiltro]       = useState('')
   const totalItems = useCarritoStore((s) => s.totalItems)
   const [agregarAnim, setAgregarAnim]         = useState<string | null>(null)
@@ -335,6 +339,8 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const [muestraModal, setMuestraModal]       = useState(false)
   const [tiendasMap, setTiendasMap]           = useState<Map<string, string>>(new Map())
+  // Tiendas con verificado = true (solo service_role/postgres pueden marcarlo).
+  const [tiendasVerificadas, setTiendasVerificadas] = useState<Set<string>>(new Set())
   const [productSlides, setProductSlides]     = useState<Slide[]>([])
 
   const { user }  = useAuth()
@@ -439,18 +445,19 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
         .select('id, nombre, descripcion, precio, precio_mayoreo, cantidad_minima_mayoreo, costo_envio, stock, categoria_id, imagenes, estado, ciudad, vistas, vendedor_id')
         .eq('estado', 'activo')
         .not('vendedor_id', 'is', null)   // excluir productos de demo (sin vendedor real)
-        .order('vistas', { ascending: false })
+        .order(ordenNuevos ? 'created_at' : 'vistas', { ascending: false })
       if (categoriaFiltro !== 0) q = q.eq('categoria_id', categoriaFiltro)
       if (ciudadFiltro)          q = q.eq('ciudad', ciudadFiltro)
 
       const [{ data, error: e }, { data: tiendasData }] = await Promise.all([
         q,
-        supabase.from('tiendas').select('id, nombre'),
+        supabase.from('tiendas').select('id, nombre, verificado'),
       ])
 
       const tMap = new Map<string, string>()
       for (const t of tiendasData ?? []) tMap.set(String(t.id), t.nombre ?? '')
       setTiendasMap(tMap)
+      setTiendasVerificadas(new Set((tiendasData ?? []).filter(t => t.verificado === true).map(t => String(t.id))))
 
       if (e) {
         setError(lang === 'en' ? 'Could not load products.' : lang === 'pt' ? 'Não foi possível carregar os produtos.' : 'No se pudieron cargar los productos.')
@@ -469,7 +476,7 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
       setLoading(false)
     }
     cargar()
-  }, [categoriaFiltro, ciudadFiltro, lang])
+  }, [categoriaFiltro, ciudadFiltro, lang, ordenNuevos])
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -508,8 +515,9 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
     return () => document.removeEventListener('mousedown', handler)
   }, [accountMenuOpen])
 
-  const goToShop = (catId: number) => {
+  const goToShop = (catId: number, nuevos = false) => {
     setCategoriaFiltro(catId)
+    setOrdenNuevos(nuevos)
     setSlideLocked(true)
     setTimeout(() => {
       const el = document.getElementById('mk-shop')
@@ -674,9 +682,9 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
               {lang === 'en' ? 'All categories' : lang === 'pt' ? 'Todas as categorias' : 'Todas las categorías'}
             </a>
             <div className="mk-nav-cats">
-              <button onClick={() => goToShop(0)} className="mk-nav-cat accent">
+              <button onClick={() => goToShop(0, true)} className="mk-nav-cat accent">
                 <Icon name="flame" size={16} stroke={1.8} />
-                {lang === 'en' ? 'Daily deals' : lang === 'pt' ? 'Ofertas do dia' : 'Ofertas del día'}
+                {lang === 'en' ? 'Newest' : lang === 'pt' ? 'Novidades' : 'Lo más nuevo'}
               </button>
               {CATEGORIAS.map((c) => (
                 <a key={c.id} href={`/categorias/${CAT_SLUG[c.id]}`} className="mk-nav-cat">
@@ -871,6 +879,7 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
                 const nombreTienda = esReal && prod.vendedor_id
                   ? (tiendasMap.get(String(prod.vendedor_id)) || null)
                   : null
+                const esVerificada = esReal && !!prod.vendedor_id && tiendasVerificadas.has(String(prod.vendedor_id))
 
                 return (
                   <article key={prod.id} className="mk-card">
@@ -881,7 +890,9 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
                         ? <span className="mk-card-muestra">MUESTRA</span>
                         : nombreTienda
                           ? <span className="mk-card-tienda">🏪 {nombreTienda}</span>
-                          : <span className="mk-card-tienda">✔ Vendedor verificado</span>
+                          : esVerificada
+                            ? <span className="mk-card-tienda">✔ Vendedor verificado</span>
+                            : <span className="mk-card-tienda">Vendedor en Merkao</span>
                       }
                       {prod.stock > 0 && prod.stock <= 5 && (
                         <span className="mk-card-stock">
@@ -1037,10 +1048,10 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
             {
               h: lang === 'en' ? 'Buy' : lang === 'pt' ? 'Comprar' : 'Comprar',
               items: [
-                { label: lang === 'en' ? 'Daily deals' : lang === 'pt' ? 'Ofertas do dia' : 'Ofertas del día', href: '#' },
-                { label: tr.buy_by_category, href: '#' },
-                { label: lang === 'en' ? 'How to buy' : lang === 'pt' ? 'Como comprar' : 'Cómo comprar', href: '#' },
-                { label: tr.escrow_title, href: '#' },
+                { label: lang === 'en' ? 'Newest' : lang === 'pt' ? 'Novidades' : 'Lo más nuevo', href: '/?orden=nuevos#mk-shop' },
+                { label: tr.buy_by_category, href: '/categorias' },
+                { label: lang === 'en' ? 'How to buy' : lang === 'pt' ? 'Como comprar' : 'Cómo comprar', href: '/como-funciona-escrow' },
+                { label: tr.escrow_title, href: '/como-funciona-escrow' },
               ],
             },
             {
@@ -1048,7 +1059,7 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
               items: [
                 { label: lang === 'en' ? 'Sell on Merkao' : lang === 'pt' ? 'Vender no Merkao' : 'Vende en Merkao', href: '/vendedor' },
                 { label: lang === 'en' ? 'Publish product' : lang === 'pt' ? 'Publicar produto' : 'Publicar producto', href: '/vendedor/publicar' },
-                { label: lang === 'en' ? 'Fees & commissions' : lang === 'pt' ? 'Tarifas e comissões' : 'Tarifas y comisiones', href: '#' },
+                { label: lang === 'en' ? 'Fees & commissions' : lang === 'pt' ? 'Tarifas e comissões' : 'Tarifas y comisiones', href: '/vende#tarifas' },
                 { label: lang === 'en' ? 'Seller center' : lang === 'pt' ? 'Centro de vendedores' : 'Centro de vendedores', href: '/vendedor' },
               ],
             },
@@ -1056,8 +1067,8 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
               h: lang === 'en' ? 'Help' : lang === 'pt' ? 'Ajuda' : 'Ayuda',
               items: [
                 { label: lang === 'en' ? 'Help center' : lang === 'pt' ? 'Central de ajuda' : 'Centro de ayuda', href: '/contacto' },
-                { label: lang === 'en' ? 'Shipping & delivery' : lang === 'pt' ? 'Envios e entregas' : 'Envíos y entregas', href: '#' },
-                { label: lang === 'en' ? 'Returns' : lang === 'pt' ? 'Devoluções' : 'Devoluciones', href: '#' },
+                { label: lang === 'en' ? 'Shipping & delivery' : lang === 'pt' ? 'Envios e entregas' : 'Envíos y entregas', href: '/terminos#envios' },
+                { label: lang === 'en' ? 'Returns' : lang === 'pt' ? 'Devoluções' : 'Devoluciones', href: '/terminos#devoluciones' },
                 { label: lang === 'en' ? 'Contact' : lang === 'pt' ? 'Contato' : 'Contacto', href: '/contacto' },
                 { label: lang === 'en' ? 'Complaints Book' : lang === 'pt' ? 'Livro de Reclamações' : 'Libro de Reclamaciones', href: '/libro-de-reclamaciones' },
               ],
@@ -1065,10 +1076,8 @@ export default function Home({ mostrarCursoIa }: HomeProps) {
             {
               h: 'Merkao',
               items: [
-                { label: lang === 'en' ? 'About us' : lang === 'pt' ? 'Sobre nós' : 'Sobre nosotros', href: '#' },
-                { label: lang === 'en' ? 'Made in Peru' : lang === 'pt' ? 'Feito no Peru' : 'Hecho en Perú', href: '#' },
-                { label: lang === 'en' ? 'Careers' : lang === 'pt' ? 'Trabalhe conosco' : 'Trabaja con nosotros', href: '#' },
-                { label: lang === 'en' ? 'Terms & privacy' : lang === 'pt' ? 'Termos e privacidade' : 'Términos y privacidad', href: '#' },
+                { label: lang === 'en' ? 'Terms' : lang === 'pt' ? 'Termos' : 'Términos', href: '/terminos' },
+                { label: lang === 'en' ? 'Privacy' : lang === 'pt' ? 'Privacidade' : 'Privacidad', href: '/privacidad' },
               ],
             },
           ] as const).map((col) => (
