@@ -339,6 +339,8 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
   const accountMenuRef = useRef<HTMLDivElement>(null)
   const [muestraModal, setMuestraModal]       = useState(false)
   const [tiendasMap, setTiendasMap]           = useState<Map<string, string>>(new Map())
+  // Tiendas con verificado = true (solo service_role/postgres pueden marcarlo).
+  const [tiendasVerificadas, setTiendasVerificadas] = useState<Set<string>>(new Set())
   const [productSlides, setProductSlides]     = useState<Slide[]>([])
 
   const { user }  = useAuth()
@@ -449,12 +451,13 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
 
       const [{ data, error: e }, { data: tiendasData }] = await Promise.all([
         q,
-        supabase.from('tiendas').select('id, nombre'),
+        supabase.from('tiendas').select('id, nombre, verificado'),
       ])
 
       const tMap = new Map<string, string>()
       for (const t of tiendasData ?? []) tMap.set(String(t.id), t.nombre ?? '')
       setTiendasMap(tMap)
+      setTiendasVerificadas(new Set((tiendasData ?? []).filter(t => t.verificado === true).map(t => String(t.id))))
 
       if (e) {
         setError(lang === 'en' ? 'Could not load products.' : lang === 'pt' ? 'Não foi possível carregar os produtos.' : 'No se pudieron cargar los productos.')
@@ -876,6 +879,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
                 const nombreTienda = esReal && prod.vendedor_id
                   ? (tiendasMap.get(String(prod.vendedor_id)) || null)
                   : null
+                const esVerificada = esReal && !!prod.vendedor_id && tiendasVerificadas.has(String(prod.vendedor_id))
 
                 return (
                   <article key={prod.id} className="mk-card">
@@ -886,7 +890,9 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
                         ? <span className="mk-card-muestra">MUESTRA</span>
                         : nombreTienda
                           ? <span className="mk-card-tienda">🏪 {nombreTienda}</span>
-                          : <span className="mk-card-tienda">✔ Vendedor verificado</span>
+                          : esVerificada
+                            ? <span className="mk-card-tienda">✔ Vendedor verificado</span>
+                            : <span className="mk-card-tienda">Vendedor en Merkao</span>
                       }
                       {prod.stock > 0 && prod.stock <= 5 && (
                         <span className="mk-card-stock">
