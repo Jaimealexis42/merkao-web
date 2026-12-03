@@ -75,20 +75,27 @@ export default function DatosPagoPage() {
     }
     setGuardando(true)
 
-    const { error: sbError } = await supabase.from('perfiles').upsert(
-      {
-        id:             user.id,
+    // update (no upsert): el perfil se crea al registrarse
+    // (supabase/perfiles_backfill_y_registro.sql). Un upsert con solo estos
+    // campos falla porque Postgres exige nombre y email aunque la fila exista.
+    const { data: filas, error: sbError } = await supabase
+      .from('perfiles')
+      .update({
         nombre_titular: form.nombre_titular.trim() || null,
         banco:          form.banco          || null,
         num_cuenta:     form.num_cuenta.trim() || null,
         cci,
         updated_at:     new Date().toISOString(),
-      },
-      { onConflict: 'id' },
-    )
+      })
+      .eq('id', user.id)
+      .select('id')
 
     if (sbError) {
+      console.error('[datos-pago] no se pudo guardar:', sbError.message)
       setError('No se pudieron guardar los datos: ' + sbError.message)
+    } else if (!filas || filas.length === 0) {
+      console.error('[datos-pago] el usuario no tiene fila en perfiles:', user.id)
+      setError('No encontramos tu perfil para guardar los datos. Escríbenos desde Contacto y lo resolvemos.')
     } else {
       setExito(true)
       setTimeout(() => setExito(false), 4000)

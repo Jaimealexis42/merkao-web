@@ -115,7 +115,9 @@ AS $$
 BEGIN
   -- La app (comprador/vendedor con sesión) no puede tocar la reserva: la policy
   -- pedidos_own les deja actualizar sus pedidos, y así no podrían inflar stock.
-  IF current_user IN ('anon', 'authenticated') THEN
+  -- Ojo: esta función es SECURITY DEFINER, así que current_user es su dueño;
+  -- el rol de quien llama se lee del JWT (ajuste aplicado en Supabase 2026-12-03).
+  IF coalesce(auth.jwt() ->> 'role', '') IN ('anon', 'authenticated') THEN
     NEW.stock_reservado   := OLD.stock_reservado;
     NEW.stock_producto_id := OLD.stock_producto_id;
   END IF;
