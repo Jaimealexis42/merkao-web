@@ -1,18 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Icon, type IconName } from '@/lib/icons'
 
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xgoqbdeo'
 
-type Tipo = 'sugerencia' | 'reclamo' | 'consulta' | 'vendedor'
+type Tipo = 'sugerencia' | 'reclamo' | 'consulta' | 'vendedor' | 'curso-ia'
 
 const TIPO_LABEL: Record<Tipo, string> = {
   sugerencia: 'Sugerencia',
   reclamo: 'Reclamo',
   consulta: 'Consulta general',
   vendedor: 'Quiero vender en Merkao',
+  'curso-ia': 'Curso: automatiza con IA',
+}
+
+// Tipos que se pueden preseleccionar desde la URL (/contacto?tipo=...).
+const TIPOS_DESDE_URL: readonly Tipo[] = ['curso-ia']
+
+function tipoDesdeUrl(): Tipo | null {
+  const valor = new URLSearchParams(window.location.search).get('tipo')
+  return TIPOS_DESDE_URL.find((t) => t === valor) ?? null
 }
 
 type Feat = { icon: IconName; tone: 'brand' | 'green'; text: string }
@@ -32,11 +41,21 @@ export default function ContactoPage() {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [tipoInicial, setTipoInicial] = useState<Tipo>('consulta')
+
+  // Solo quien llega con ?tipo=curso-ia ve el curso ya elegido.
+  useEffect(() => {
+    const desdeUrl = tipoDesdeUrl()
+    if (desdeUrl) {
+      setTipoInicial(desdeUrl)
+      setTipo(desdeUrl)
+    }
+  }, [])
 
   const reset = () => {
     setNombre('')
     setEmail('')
-    setTipo('consulta')
+    setTipo(tipoInicial)
     setMensaje('')
     setSent(false)
     setError(null)
@@ -236,6 +255,7 @@ export default function ContactoPage() {
                     <option value="reclamo">{TIPO_LABEL.reclamo}</option>
                     <option value="consulta">{TIPO_LABEL.consulta}</option>
                     <option value="vendedor">{TIPO_LABEL.vendedor}</option>
+                    <option value="curso-ia">{TIPO_LABEL['curso-ia']}</option>
                   </select>
                 </label>
 
