@@ -3,6 +3,8 @@
  * Los primeros 12 meses son siempre 0 %.
  */
 
+import { calcularPrecios } from './precios.ts'
+
 export const MESES_GRATIS = 12
 
 /** Tasa de comisión por categoria_id (0–1). */
@@ -84,3 +86,13 @@ export const TABLA_COMISIONES: { nombre: string; pct: number; icono: string }[] 
   { nombre: 'Electrónicos',   pct: 7, icono: '📱' },
   { nombre: 'Autos y Motos',  pct: 7, icono: '🚗' },
 ]
+
+/**
+ * Lo que recibe el vendedor por una unidad vendida en Perú, sin contar el envío
+ * (que va completo al vendedor). Usa el mismo reparto que /api/culqi-charge.
+ * La tasa es la comisión vigente (0 durante los 12 meses gratis).
+ */
+export function recibeVendedor(precioBase: number, tasa: number): number {
+  const p = calcularPrecios(precioBase)
+  return repartirPago({ montoTotal: p.total, subtotalProducto: p.subtotal, tarifaServicio: p.tarifaServicio, tasa }).montoVendedor
+}

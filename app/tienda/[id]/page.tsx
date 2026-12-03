@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { calcularPrecios, fmt } from '@/lib/precios'
+import { calcularPrecios, fmt, precioFinal } from '@/lib/precios'
 import { Icon, type IconName } from '@/lib/icons'
 import { SiteTopnav, SiteFootnav } from '@/components/SiteShell'
 
@@ -121,8 +121,8 @@ export default function TiendaPublicaPage() {
       if (categoria !== 0 && p.categoria_id !== categoria) return false
       return true
     })
-    if (sort === 'precio_asc') items.sort((a, b) => a.precio - b.precio)
-    else if (sort === 'precio_desc') items.sort((a, b) => b.precio - a.precio)
+    if (sort === 'precio_asc') items.sort((a, b) => precioFinal(a.precio) - precioFinal(b.precio))
+    else if (sort === 'precio_desc') items.sort((a, b) => precioFinal(b.precio) - precioFinal(a.precio))
     else if (sort === 'vistos') items.sort((a, b) => (b.vistas ?? 0) - (a.vistas ?? 0))
     return items
   }, [productos, busqueda, categoria, sort])
@@ -309,7 +309,7 @@ export default function TiendaPublicaPage() {
                     </div>
                     {tieneMayoreo && (
                       <div style={{ fontSize: 11.5, color: 'var(--green)', background: 'var(--green-tint)', borderRadius: 8, padding: '6px 10px', fontWeight: 700 }}>
-                        Desde {prod.cantidad_minima_mayoreo} uds: {fmt(prod.precio_mayoreo!)}
+                        Desde {prod.cantidad_minima_mayoreo} uds: {fmt(precioFinal(prod.precio_mayoreo!))}
                       </div>
                     )}
                     <div className="mk-card-actions">

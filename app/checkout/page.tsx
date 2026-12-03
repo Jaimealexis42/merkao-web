@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { calcularPrecios, fmt, ARANCELES } from '@/lib/precios'
+import { calcularPrecios, fmt, precioFinal, ARANCELES } from '@/lib/precios'
 import { Icon, type IconName } from '@/lib/icons'
 import { DEPARTAMENTOS_PERU } from '@/lib/peru-geo'
 
@@ -266,8 +266,9 @@ function CheckoutContent() {
   const imagen = producto.imagenes?.[0] ?? null
   const arancelInfo = ARANCELES[pais]
   const hayMayoreo = !!(producto.precio_mayoreo && producto.cantidad_minima_mayoreo)
+  // Ahorro en precio final (con IGV y tarifa), comparando la misma cantidad.
   const ahorroMayoreo = hayMayoreo
-    ? (producto.precio - producto.precio_mayoreo!) * cantidad
+    ? +(precioFinal(producto.precio * cantidad, pais) - precioFinal(producto.precio_mayoreo! * cantidad, pais)).toFixed(2)
     : 0
 
   return (
@@ -312,7 +313,7 @@ function CheckoutContent() {
                     </span>
                   )}
                   <div className="mk-ck-prod-price">
-                    {fmt(precioUnitario)} <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>c/u (con IGV)</span>
+                    {fmt(precioFinal(precioUnitario, pais))} <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 600 }}>c/u (precio final, con IGV y tarifa)</span>
                   </div>
                 </div>
               </div>
@@ -344,12 +345,12 @@ function CheckoutContent() {
                   {esMayoreo ? (
                     <span>
                       <strong>Precio mayoreo aplicado</strong> · {cantidad} uds a{' '}
-                      <strong>{fmt(producto.precio_mayoreo!)}</strong> c/u (ahorras {fmt(ahorroMayoreo)}).
+                      <strong>{fmt(precioFinal(producto.precio_mayoreo!, pais))}</strong> c/u (ahorras {fmt(ahorroMayoreo)}).
                     </span>
                   ) : (
                     <span>
                       Compra <strong>{producto.cantidad_minima_mayoreo}+ unidades</strong> para precio mayoreo a{' '}
-                      <strong>{fmt(producto.precio_mayoreo!)}</strong> c/u.
+                      <strong>{fmt(precioFinal(producto.precio_mayoreo!, pais))}</strong> c/u.
                     </span>
                   )}
                 </div>
@@ -553,7 +554,7 @@ function CheckoutContent() {
               <div className="mk-summary-rows">
                 <div className="mk-sm-row">
                   <span>
-                    Precio unitario {esMayoreo && <small style={{ color: 'var(--green)', fontWeight: 700 }}> · mayoreo</small>}
+                    Precio unitario sin IGV {esMayoreo && <small style={{ color: 'var(--green)', fontWeight: 700 }}> · mayoreo</small>}
                   </span>
                   <span>{fmt(precioUnitario)}</span>
                 </div>

@@ -35,6 +35,15 @@ export function calcularPrecios(precioBase: number, codigoPais = 'PE'): Precios 
   return { base, igv, subtotal, arancel, tarifaServicio, total, tasaArancel, paisInfo }
 }
 
+/**
+ * Precio final que paga el comprador por un precio base (sin IGV) del vendedor:
+ * precio + IGV 18% + tarifa Merkao 3% (+ arancel si compra desde fuera del Perú).
+ * Es el mismo número que muestran las tarjetas; úsalo para mostrar, filtrar y ordenar.
+ */
+export function precioFinal(precioBase: number, codigoPais = 'PE'): number {
+  return calcularPrecios(precioBase, codigoPais).total
+}
+
 export function fmt(n: number): string {
   return 'S/ ' + n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
