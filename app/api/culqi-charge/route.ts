@@ -186,8 +186,8 @@ export async function POST(req: NextRequest) {
     return json({ error: 'Producto no disponible.' }, { status: 404 })
   }
 
-  // 3b. Stock: se revisa aquí, antes de guardar el pedido y de llamar a Culqi.
-  //     (No reserva la unidad: dos pagos simultáneos aún pueden pasar los dos.)
+  // 3b. Stock: aviso temprano y claro antes de guardar nada. La reserva real
+  //     (atómica, a prueba de pagos simultáneos) es el paso 5b.
   const sinStock = problemaDeStock(producto.stock as number | null, cantidadNum)
   if (sinStock) {
     return json({ error: sinStock }, { status: 409 })
@@ -251,7 +251,31 @@ export async function POST(req: NextRequest) {
 
   const pedidoId = pedidoPre.id as string
 
-  // 6. COBRAR CON CULQI (ahora que el pedido está guardado)
+  // 5b. RESERVAR STOCK (atómico en la base; ver supabase/stock_reservas.sql).
+  //     Si dos personas pagan la última unidad a la vez, solo una la reserva.
+  //     Desde aquí, cualquier paso que deje el pedido en 'cancelado' devuelve
+  //     las unidades al producto (trigger pedidos_liberar_stock).
+  const { data: reservado, error: eReserva } = await admin.rpc('reservar_stock_pedido', {
+    p_pedido_id:   pedidoId,
+    p_producto_id: producto.id,
+    p_cantidad:    cantidadNum,
+  })
+  if (eReserva || reservado !== true) {
+    await admin.from('pedidos').update({ estado: 'cancelado' }).eq('id', pedidoId)
+    if (eReserva) {
+      console.error('[culqi-charge] reserva de stock falló (NO se cobró):', eReserva.message, 'pedido:', pedidoId)
+      return json(
+        { error: 'No pudimos procesar tu pedido; no se te cobró nada. Intenta de nuevo o contacta soporte.' },
+        { status: 500 },
+      )
+    }
+    return json(
+      { error: 'Ya no queda stock suficiente de este producto. No se te cobró nada.' },
+      { status: 409 },
+    )
+  }
+
+  // 6. COBRAR CON CULQI (ahora que el pedido está guardado y el stock reservado)
   let culqiData: Record<string, unknown>
   try {
     const culqiRes = await fetch('https://api.culqi.com/v2/charges', {
