@@ -25,6 +25,7 @@ type Producto = {
   estado: string
   ciudad: string | null
   vistas: number | null
+  created_at: string
 }
 
 type SortKey = 'relevancia' | 'precio_asc' | 'precio_desc' | 'recientes'
@@ -91,7 +92,7 @@ export default function CategoriaPage() {
     supabase
       .from('productos')
       .select(
-        'id, nombre, descripcion, precio, precio_mayoreo, cantidad_minima_mayoreo, costo_envio, stock, categoria_id, imagenes, estado, ciudad, vistas',
+        'id, nombre, descripcion, precio, precio_mayoreo, cantidad_minima_mayoreo, costo_envio, stock, categoria_id, imagenes, estado, ciudad, vistas, created_at',
       )
       .eq('estado', 'activo')
       .not('vendedor_id', 'is', null)
@@ -135,7 +136,8 @@ export default function CategoriaPage() {
 
     if (sort === 'precio_asc') items.sort((a, b) => precioFinal(a.precio, 'PE') - precioFinal(b.precio, 'PE'))
     else if (sort === 'precio_desc') items.sort((a, b) => precioFinal(b.precio, 'PE') - precioFinal(a.precio, 'PE'))
-    else if (sort === 'recientes') items.reverse() // ya vienen por vistas desc; recientes ~ inverso
+    // Por fecha de publicación, del más nuevo al más antiguo (como "Lo más nuevo").
+    else if (sort === 'recientes') items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
     return items
   }, [productos, busqueda, precioMin, precioMax, ciudades, sort])
 

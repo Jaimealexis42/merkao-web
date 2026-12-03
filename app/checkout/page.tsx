@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { calcularPrecios, fmt, precioFinal, ARANCELES } from '@/lib/precios'
 import { Icon, type IconName } from '@/lib/icons'
 import { DEPARTAMENTOS_PERU } from '@/lib/peru-geo'
+import { ajustarAlStock, cantidadDesdeUrl } from '@/lib/cantidad'
 
 type Producto = {
   id: string
@@ -51,7 +52,8 @@ function CheckoutContent() {
   const [loadingProd, setLoadingProd] = useState(true)
   const [pais, setPais] = useState('PE')
   const [metodoPago, setMetodoPago] = useState<MetodoPago['id']>('yape')
-  const [cantidad, setCantidad] = useState(1)
+  // Arranca con la cantidad elegida en la página del producto (?cantidad=N).
+  const [cantidad, setCantidad] = useState(() => cantidadDesdeUrl(params.get('cantidad')))
   const [enviando, setEnviando] = useState(false)
   const [pedidoId, setPedidoId] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -92,7 +94,11 @@ function CheckoutContent() {
       .single()
       .then(({ data, error: e }) => {
         if (e || !data) setError('Producto no encontrado.')
-        else setProducto(data as Producto)
+        else {
+          const prod = data as Producto
+          setProducto(prod)
+          setCantidad((c) => ajustarAlStock(c, prod.stock))
+        }
         setLoadingProd(false)
       })
   }, [productoId])
