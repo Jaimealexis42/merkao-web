@@ -164,7 +164,7 @@ export default function VendePage() {
         </div>
       </section>
 
-      <section className="vd-sec">
+      <section className="vd-sec" id="tarifas">
         <div className="vd-price">
           <div className="vd-price-card">
             <span className="vd-price-tag">Gratis por 12 meses</span>

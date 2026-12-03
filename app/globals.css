@@ -2074,3 +2074,6 @@ img { display: block; max-width: 100%; }
   .mk-cia-btn { height: 32px; padding: 0 12px; font-size: 12.5px; }
   .mk-cia-close { width: 28px; height: 28px; }
 }
+
+/* Anclas del pie de página (/terminos#envios, /vende#tarifas): que el título no quede bajo el encabezado fijo. */
+.mk-legal-section[id], .vd-sec[id] { scroll-margin-top: 90px; }
