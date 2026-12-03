@@ -1,0 +1,71 @@
+name: Merkao renovar token de Instagram
+
+# El token de "Instagram API with Instagram Login" (META_IG_ACCESS_TOKEN) dura 60 días
+# y solo se puede renovar mientras NO haya vencido (y tenga al menos 24 h). Este
+# workflow lo renueva cada lunes, así siempre le quedan ~53 días o más, y guarda el
+# token nuevo en el mismo secret.
+#
+# El GITHUB_TOKEN de Actions no puede escribir secrets, por eso se usa un token
+# personal de GitHub (fine-grained) guardado en el secret GH_SECRETS_TOKEN, con
+# acceso SOLO al repo merkao-web y el permiso "Secrets: Read and write".
+#
+# El token de Instagram nunca se imprime: se enmascara (::add-mask::), viaja en un
+# archivo temporal con permisos 600 y se borra al final.
+
+on:
+  schedule:
+    - cron: '17 11 * * 1'   # lunes 11:17 UTC = 06:17 Lima (antes del post de las 07:43)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merkao-ig-token-refresh
+  cancel-in-progress: false
+
+jobs:
+  renovar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Comprobar que se podrá guardar el token
+        # Antes de pedirle a Meta un token nuevo: sin este secret no habría dónde guardarlo.
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error title=Falta GH_SECRETS_TOKEN::crea el secret GH_SECRETS_TOKEN (token fine-grained con Secrets: Read and write en merkao-web)"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Renovar y verificar el token (@merkao_marketplace)
+        working-directory: meta-api
+        env:
+          META_IG_ACCESS_TOKEN: ${{ secrets.META_IG_ACCESS_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+        run: node renovar-token-ig.mjs --salida="$RUNNER_TEMP/ig-token"
+
+      - name: Guardar el token renovado en el secret META_IG_ACCESS_TOKEN
+        env:
+          GH_TOKEN: ${{ secrets.GH_SECRETS_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh secret set META_IG_ACCESS_TOKEN --repo "$GITHUB_REPOSITORY" < "$RUNNER_TEMP/ig-token"
+          echo "✓ META_IG_ACCESS_TOKEN actualizado"
+
+      - name: Borrar el archivo temporal
+        if: always()
+        run: rm -f "$RUNNER_TEMP/ig-token"

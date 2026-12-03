@@ -7,7 +7,8 @@ name: Merkao Facebook + Instagram daily (post + reel)
 #    Sin producto disponible → ese día no hay reel.
 # Reglas: solo productos activos de merkao.org con foto; duplicados cuentan como uno;
 # un producto no se repite antes de 7 días (meta-api/catalogo.mjs). Nada de stock.
-# Cron en UTC: 13:00 UTC == 08:00 America/Lima (Perú no tiene DST).
+# Cron en UTC: 12:43 (07:43 Lima) + respaldos 14:43 y 16:43. Perú no tiene horario de verano.
+# Se publica una sola vez por día de Lima: los respaldos no hacen nada si ya salió.
 #
 # Estructura esperada en el repo:
 #   meta-api/post-facebook.mjs   ← texto de marca + producto del día (o logo) en FB+IG
@@ -34,7 +35,12 @@ name: Merkao Facebook + Instagram daily (post + reel)
 
 on:
   schedule:
-    - cron: '0 13 * * *'   # 13:00 UTC todos los días = 08:00 Lima
+    # GitHub retrasa (o se salta) los cron en punto, cuando hay más cola. Se usan
+    # minutos "raros" y dos respaldos: el primero que corre publica; los demás ven
+    # que ese día de Lima ya salió (meta-api/dia.mjs + state.json) y no hacen nada.
+    - cron: '43 12 * * *'   # 12:43 UTC = 07:43 Lima (principal)
+    - cron: '43 14 * * *'   # 14:43 UTC = 09:43 Lima (respaldo)
+    - cron: '43 16 * * *'   # 16:43 UTC = 11:43 Lima (respaldo)
   workflow_dispatch:        # botón manual desde la pestaña Actions
     inputs:
       force:
@@ -78,9 +84,14 @@ jobs:
         with:
           node-version: '24'
 
+      - name: ¿Ya salió lo de hoy (día de Lima)?
+        id: dia
+        run: node meta-api/dia.mjs
+
       - name: Instalar ffmpeg
         # ubuntu-24.04 NO trae ffmpeg pre-instalado (a diferencia de 22.04).
         # Instalación toma ~10s con cache de apt del runner.
+        if: steps.dia.outputs.completo != 'true' || github.event.inputs.force == 'true'
         run: |
           set -e
           if ! command -v ffmpeg >/dev/null 2>&1; then
@@ -90,12 +101,14 @@ jobs:
           ffmpeg -version | head -1
 
       - name: Mostrar contexto temporal
+        if: steps.dia.outputs.completo != 'true' || github.event.inputs.force == 'true'
         run: |
           echo "UTC now : $(date -u '+%Y-%m-%d %H:%M:%S')"
           echo "Lima now: $(TZ=America/Lima date '+%Y-%m-%d %H:%M:%S')"
 
       - name: Postear texto+foto a Facebook + Instagram
-        if: github.event.inputs.skip_post != 'true'
+        # post-facebook.mjs además sale sin publicar si state.json ya tiene un post de hoy.
+        if: ${{ github.event.inputs.skip_post != 'true' && (steps.dia.outputs.completo != 'true' || github.event.inputs.force == 'true') }}
         working-directory: meta-api
         env:
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
@@ -114,7 +127,8 @@ jobs:
 
       - name: Generar y publicar Reel diario en IG + FB
         # !cancelled(): corre aunque el post anterior haya fallado.
-        if: ${{ !cancelled() && github.event.inputs.skip_reel != 'true' }}
+        # create-reel.mjs además sale sin publicar si reel-state.json ya tiene un reel de hoy.
+        if: ${{ !cancelled() && github.event.inputs.skip_reel != 'true' && (steps.dia.outputs.completo != 'true' || github.event.inputs.force == 'true') }}
         working-directory: meta-api
         env:
           META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
@@ -146,7 +160,16 @@ jobs:
             exit 0
           fi
           git commit -m "chore(meta-api): update post+reel state [skip ci]"
-          git push
+          # Si main avanzó mientras se publicaba, el push se rechaza. Sin este estado,
+          # el horario de respaldo no sabría que hoy ya salió y publicaría de nuevo.
+          for intento in 1 2 3 4 5; do
+            if git pull --rebase -q origin main && git push -q origin HEAD:main; then
+              echo "states guardados (intento $intento)"; exit 0
+            fi
+            sleep $((intento * 5))
+          done
+          echo "::error title=Estado no guardado::no se pudo subir state.json; el respaldo podría repetir la publicación"
+          exit 1
 
       - name: Subir logs como artefacto
         if: always()
