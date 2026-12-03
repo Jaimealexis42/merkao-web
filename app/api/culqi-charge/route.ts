@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import { comisionEfectiva, mesesCalendario, repartirPago } from '@/lib/comisiones'
+import { problemaDeStock } from '@/lib/cantidad'
 import { calcularPrecios } from '@/lib/precios'
 import { urlsEscrow } from '@/lib/escrow-token'
 import { sendEmail } from '@/lib/email'
@@ -175,7 +176,7 @@ export async function POST(req: NextRequest) {
   // 3. Leer producto desde la DB (anon respeta RLS: si está pausado → no comprable)
   const { data: producto, error: eProducto } = await anon
     .from('productos')
-    .select('id, nombre, vendedor_id, imagenes, precio, precio_mayoreo, cantidad_minima_mayoreo, costo_envio, categoria_id')
+    .select('id, nombre, vendedor_id, imagenes, precio, precio_mayoreo, cantidad_minima_mayoreo, costo_envio, categoria_id, stock')
     .eq('id', producto_id)
     .eq('estado', 'activo')
     .not('vendedor_id', 'is', null)   // productos demo no son comprables
@@ -183,6 +184,13 @@ export async function POST(req: NextRequest) {
 
   if (eProducto || !producto) {
     return json({ error: 'Producto no disponible.' }, { status: 404 })
+  }
+
+  // 3b. Stock: se revisa aquí, antes de guardar el pedido y de llamar a Culqi.
+  //     (No reserva la unidad: dos pagos simultáneos aún pueden pasar los dos.)
+  const sinStock = problemaDeStock(producto.stock as number | null, cantidadNum)
+  if (sinStock) {
+    return json({ error: sinStock }, { status: 409 })
   }
 
   // 4. Calcular precio en el SERVER (no se confía en el monto del navegador)
@@ -223,7 +231,9 @@ export async function POST(req: NextRequest) {
       igv:               +(igvCalc).toFixed(2),
       arancel:           +(arancelCalc).toFixed(2),
       total:             totalSoles,
-      metodo_pago:       metodoNorm,
+      // Se guarda el medio real según el token de Culqi (ype_ = Yape), no lo que
+      // diga el navegador: hoy el checkout solo cobra con tarjeta.
+      metodo_pago:       token.startsWith('ype_') ? 'yape' : 'tarjeta',
       estado:            'pendiente_pago',
       escrow_liberado:   false,
       culqi_charge_id:   null,

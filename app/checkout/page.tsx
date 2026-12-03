@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { calcularPrecios, fmt, precioFinal, ARANCELES } from '@/lib/precios'
 import { Icon, type IconName } from '@/lib/icons'
 import { DEPARTAMENTOS_PERU } from '@/lib/peru-geo'
-import { ajustarAlStock, cantidadDesdeUrl } from '@/lib/cantidad'
+import { ajustarAlStock, cantidadDesdeUrl, problemaDeStock } from '@/lib/cantidad'
 
 type Producto = {
   id: string
@@ -24,24 +24,25 @@ type Producto = {
 }
 
 type MetodoPago = {
-  id: 'yape' | 'plin' | 'tarjeta' | 'efectivo'
+  id: 'tarjeta'
   label: string
   hint: string
   icon: IconName
 }
 
+// Solo lo que la integración cobra de verdad. Con Culqi Checkout v4 sin "order",
+// Culqi muestra únicamente pago con tarjeta; Yape, Plin (billeteras) y PagoEfectivo
+// requieren crear una orden de pago, que este checkout no hace todavía.
 const METODOS_PAGO: MetodoPago[] = [
-  { id: 'yape',     label: 'Yape',                       hint: 'Billetera móvil',  icon: 'zap' },
-  { id: 'plin',     label: 'Plin',                       hint: 'Billetera móvil',  icon: 'zap' },
-  { id: 'tarjeta',  label: 'Tarjeta crédito/débito',     hint: 'Visa · Mastercard', icon: 'card' },
-  { id: 'efectivo', label: 'Efectivo contra entrega',    hint: 'Solo Lima Metro.',  icon: 'wallet' },
+  { id: 'tarjeta', label: 'Tarjeta de crédito o débito', hint: 'Visa · Mastercard · American Express', icon: 'card' },
 ]
+const MEDIOS_ACEPTADOS = 'Visa · Mastercard · American Express'
 
 const TIMELINE: { icon: IconName; label: string; desc: string }[] = [
   { icon: 'card',   label: 'Pagado',    desc: 'Tu pago está retenido en Escrow.' },
   { icon: 'box',    label: 'Enviado',   desc: 'El vendedor despacha tu pedido.' },
   { icon: 'home',   label: 'Entregado', desc: 'Recibes el producto.' },
-  { icon: 'wallet', label: 'Liberado',  desc: 'Confirmás → vendedor cobra.' },
+  { icon: 'wallet', label: 'Liberado',  desc: 'Confirmas → el vendedor cobra.' },
 ]
 
 function CheckoutContent() {
@@ -51,7 +52,7 @@ function CheckoutContent() {
   const [producto, setProducto] = useState<Producto | null>(null)
   const [loadingProd, setLoadingProd] = useState(true)
   const [pais, setPais] = useState('PE')
-  const [metodoPago, setMetodoPago] = useState<MetodoPago['id']>('yape')
+  const [metodoPago, setMetodoPago] = useState<MetodoPago['id']>('tarjeta')
   // Arranca con la cantidad elegida en la página del producto (?cantidad=N).
   const [cantidad, setCantidad] = useState(() => cantidadDesdeUrl(params.get('cantidad')))
   const [enviando, setEnviando] = useState(false)
@@ -119,6 +120,8 @@ function CheckoutContent() {
   const p = calcularPrecios(precioUnitario * cantidad, pais)
   const totalConEnvio = +(p.total + costoEnvio).toFixed(2)
   const totalFinal = costoEnvio > 0 ? totalConEnvio : p.total
+  // Misma regla que /api/culqi-charge: sin stock suficiente no se abre el pago.
+  const avisoStock = producto ? problemaDeStock(producto.stock, cantidad) : null
 
   const direccionCompleta = [
     form.direccion.trim(),
@@ -134,6 +137,10 @@ function CheckoutContent() {
     e.preventDefault()
     if (!producto) return
     setError('')
+    if (avisoStock) {
+      setError(avisoStock)
+      return
+    }
 
     const montoCentimos = Math.round(totalFinal * 100)
 
@@ -342,7 +349,9 @@ function CheckoutContent() {
                     aria-label="Aumentar cantidad"
                   >+</button>
                 </div>
-                <span className="mk-ck-stock">Stock disponible: {producto.stock}</span>
+                {avisoStock
+                  ? <span className="mk-ck-stock" role="alert" style={{ color: '#B42318', fontWeight: 700 }}>{avisoStock}</span>
+                  : <span className="mk-ck-stock">Stock disponible: {producto.stock}</span>}
               </div>
 
               {hayMayoreo && (
@@ -507,7 +516,7 @@ function CheckoutContent() {
                 <Icon name="card" size={18} stroke={2} /> Método de pago
               </div>
               <p className="mk-ck-card-sub">
-                Todos los métodos pasan por Pago Escrow: tu dinero queda retenido hasta que confirmes la entrega.
+                Tu pago pasa por Pago Escrow: tu dinero queda retenido hasta que confirmes la entrega.
               </p>
               <div className="mk-ck-pays">
                 {METODOS_PAGO.map((m) => (
@@ -544,12 +553,12 @@ function CheckoutContent() {
 
             <button
               type="submit"
-              disabled={enviando}
+              disabled={enviando || !!avisoStock}
               className="mk-btn mk-btn-primary mk-ck-submit"
-              style={enviando ? { opacity: 0.7, cursor: 'wait' } : undefined}
+              style={enviando ? { opacity: 0.7, cursor: 'wait' } : avisoStock ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
             >
               <Icon name="lock" size={16} stroke={2} />
-              {enviando ? 'Procesando pago…' : `Pagar ${fmt(totalFinal)}`}
+              {enviando ? 'Procesando pago…' : avisoStock ? 'Sin stock suficiente' : `Pagar ${fmt(totalFinal)}`}
             </button>
           </div>
 
@@ -568,12 +577,6 @@ function CheckoutContent() {
                   <span>× {cantidad} unidad{cantidad !== 1 ? 'es' : ''}</span>
                   <span>{fmt(precioUnitario * cantidad)}</span>
                 </div>
-                {esMayoreo && (
-                  <div className="mk-sm-row" style={{ color: 'var(--green)' }}>
-                    <span>Ahorro mayoreo</span>
-                    <span style={{ color: 'var(--green)' }}>− {fmt(ahorroMayoreo)}</span>
-                  </div>
-                )}
                 <div className="mk-sm-row">
                   <span>Subtotal (base)</span>
                   <span>{fmt(p.base)}</span>
@@ -619,7 +622,7 @@ function CheckoutContent() {
 
               <div className="mk-sm-pays">
                 <span>Aceptamos</span>
-                <div className="mk-sm-pays-list">Yape · Plin · Visa · Mastercard · Transferencia</div>
+                <div className="mk-sm-pays-list">{MEDIOS_ACEPTADOS}</div>
               </div>
             </div>
 

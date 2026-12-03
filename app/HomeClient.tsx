@@ -1124,7 +1124,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
               Los productos que ves son de muestra. Estamos sumando vendedores para que muy pronto puedas comprar productos reales.
             </p>
             <a href="/register?role=vendedor" className="mk-btn mk-btn-primary mk-muestra-cta">
-              ¿Tenés un negocio? Registrate como vendedor →
+              ¿Tienes un negocio? Regístrate como vendedor →
             </a>
             <button className="mk-muestra-dismiss" onClick={() => setMuestraModal(false)}>
               Volver al catálogo
