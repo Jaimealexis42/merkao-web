@@ -6,7 +6,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteTopnav, SiteFootnav } from '@/components/SiteShell'
-import { PROVEEDOR, formatLegalDate } from '@/lib/legal'
+import { PRIVACIDAD_LAST_UPDATE_ISO, PROVEEDOR, formatLegalDate } from '@/lib/legal'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/privacidad' },
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 }
 
 export default function PrivacidadPage() {
-  const fecha = formatLegalDate()
+  const fecha = formatLegalDate(PRIVACIDAD_LAST_UPDATE_ISO)
 
   return (
     <>
@@ -75,7 +75,7 @@ export default function PrivacidadPage() {
               </li>
               <li>
                 <strong>Datos de pago:</strong> los pagos se procesan a través del proveedor{' '}
-                <strong>Culqi S.A.C.</strong>{' '}
+                <strong>Culqi</strong> (Compañía Incubadora de Soluciones Móviles S.A.).{' '}
                 <em>
                   Merkao no almacena ni tiene acceso al número completo de tarjeta, código
                   de seguridad ni fecha de vencimiento.
@@ -193,7 +193,7 @@ export default function PrivacidadPage() {
             </p>
             <ul>
               <li>
-                <strong>Culqi S.A.C.</strong> — procesamiento de pagos con tarjeta, Yape y
+                <strong>Culqi</strong> (Compañía Incubadora de Soluciones Móviles S.A.) — procesamiento de pagos con tarjeta, Yape y
                 otros medios.
               </li>
               <li>
