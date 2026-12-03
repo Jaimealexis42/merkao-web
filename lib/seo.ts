@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { esFotoDeMerkao, primeraFoto, rutaOgImagen } from './og-imagen.ts'
 
 export const SITE_URL = 'https://merkao.org'
 /** Logo de Merkao (1000×1000, fondo opaco) para compartir productos sin foto. */
@@ -40,11 +41,28 @@ type ProductoSeo = {
   imagenes: readonly string[] | null
 }
 
-export function metadataProducto(id: string, producto: ProductoSeo) {
+type ImagenOg = { url: string; alt: string; width?: number; height?: number; type?: string }
+
+/** Foto del bucket de Merkao -> versión reducida /og.jpg; otra URL -> tal cual; sin foto -> logo. */
+function imagenOg(id: string, nombre: string, imagenes: ProductoSeo['imagenes'], supabaseOrigin: string | undefined): ImagenOg {
+  const foto = primeraFoto(imagenes)
+  if (foto && esFotoDeMerkao(foto, supabaseOrigin)) {
+    return { url: `${SITE_URL}${rutaOgImagen(id, foto)}`, alt: nombre, type: 'image/jpeg' }
+  }
+  const imagen = imagenAbsoluta(imagenes)
+  return imagen === OG_LOGO
+    ? { url: imagen, width: 1000, height: 1000, alt: 'Merkao' }
+    : { url: imagen, alt: nombre }
+}
+
+export function metadataProducto(
+  id: string,
+  producto: ProductoSeo,
+  supabaseOrigin: string | undefined = process.env.NEXT_PUBLIC_SUPABASE_URL,
+) {
   const ruta = `/productos/${id}`
   const nombre = producto.nombre.trim()
   const descripcion = producto.descripcion?.trim() || `Compra ${nombre} en Merkao con Pago Escrow.`
-  const imagen = imagenAbsoluta(producto.imagenes)
 
   return {
     ...metadataPagina(ruta, nombre, descripcion),
@@ -55,11 +73,7 @@ export function metadataProducto(id: string, producto: ProductoSeo) {
       title: nombre,
       description: recortar(descripcion, MAX_OG_DESCRIPCION),
       url: `${SITE_URL}${ruta}`,
-      images: [
-        imagen === OG_LOGO
-          ? { url: imagen, width: 1000, height: 1000, alt: 'Merkao' }
-          : { url: imagen, alt: nombre },
-      ],
+      images: [imagenOg(id, nombre, producto.imagenes, supabaseOrigin)],
     },
   } satisfies Metadata
 }
