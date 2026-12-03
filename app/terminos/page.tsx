@@ -149,9 +149,9 @@ export default function TerminosPage() {
               descuenta del monto que Merkao libera al vendedor a través del Pago Escrow.
             </p>
             <p>
-              Los pagos se procesan a través de <strong>Culqi S.A.C.</strong>, autorizado
-              por el BCRP. Se aceptan tarjetas Visa, Mastercard, American Express, Yape,
-              Plin y otros medios habilitados por la pasarela.
+              Los pagos se procesan a través de <strong>Culqi</strong> (Compañía Incubadora
+              de Soluciones Móviles S.A.). Se aceptan tarjetas Visa, Mastercard y American
+              Express, además de Yape, Plin y otros medios habilitados por la pasarela.
             </p>
           </article>
 
