@@ -74,8 +74,8 @@ export default function LoginPage() {
               <span>Envíos a todo el país</span>
             </div>
             <div className="mk-auth-feat">
-              <Icon name="zap" size={20} stroke={2} />
-              <span>Yape, Plin, Visa, Mastercard y transferencia</span>
+              <Icon name="card" size={20} stroke={2} />
+              <span>Paga con tarjeta Visa, Mastercard o American Express</span>
             </div>
           </div>
         </div>

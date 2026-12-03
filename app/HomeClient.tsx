@@ -1098,7 +1098,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
         <div className="mk-footer-bar">
           <span>© 2026 Merkao · {lang === 'en' ? 'Made in Peru' : lang === 'pt' ? 'Feito no Peru' : 'Hecho en Perú'}</span>
           <span>
-            {lang === 'en' ? 'We accept' : lang === 'pt' ? 'Aceitamos' : 'Aceptamos'}: Yape · Plin · Visa · Mastercard · {lang === 'en' ? 'Transfer' : lang === 'pt' ? 'Transferência' : 'Transferencia'}
+            {lang === 'en' ? 'We accept' : lang === 'pt' ? 'Aceitamos' : 'Aceptamos'}: Visa · Mastercard · American Express
           </span>
         </div>
       </footer>

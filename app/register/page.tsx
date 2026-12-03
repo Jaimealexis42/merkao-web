@@ -19,7 +19,7 @@ const FEATS: Record<Rol, { title: string; tag: string; lead: string; feats: Feat
     feats: [
       { icon: 'shield', tone: 'green', text: '100% de tu dinero protegido en cada compra' },
       { icon: 'truck', tone: 'brand', text: 'Envíos a las 24 regiones del país' },
-      { icon: 'zap', tone: 'brand', text: 'Yape, Plin, Visa, Mastercard y transferencia' },
+      { icon: 'card', tone: 'brand', text: 'Paga con tarjeta Visa, Mastercard o American Express' },
       { icon: 'checkCircle', tone: 'green', text: 'Devolución del 100% si tu pedido no llega' },
     ],
   },
