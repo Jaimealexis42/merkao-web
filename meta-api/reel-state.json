@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-04",
-  "totalReels": 170,
+  "lastReelDate": "2026-12-05",
+  "totalReels": 171,
   "history": [
-    {
-      "fecha": "2026-10-14T17:50:53.268Z",
-      "fechaPeru": "2026-10-14",
-      "product": {
-        "id": "79d0e769-b856-4de9-83ab-321266096a70",
-        "nombre": "Chompa de alpaca tejida a mano — Cusco",
-        "ciudad": "Cusco",
-        "precio": 85
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Wednesday, 14-Oct-26 10:50:44 PDT."
-      },
-      "fb": {
-        "videoId": "3243705955821922",
-        "permalink": "https://www.facebook.com/reel/3243705955821922",
-        "elapsedMs": 8587
-      }
-    },
     {
       "fecha": "2026-10-15T17:40:11.117Z",
       "fechaPeru": "2026-10-15",
@@ -901,6 +883,25 @@
         "videoId": "1808210783814651",
         "permalink": "https://www.facebook.com/reel/1808210783814651",
         "elapsedMs": 8033
+      }
+    },
+    {
+      "fecha": "2026-12-05T20:58:12.071Z",
+      "fechaPeru": "2026-12-05",
+      "product": {
+        "id": "5440e495-243c-495e-8565-243953108ac1",
+        "nombre": "Alfombra de Yute Redondo – 120 cm",
+        "ciudad": "Lima",
+        "precio": 67,
+        "link": "https://merkao.org/productos/5440e495-243c-495e-8565-243953108ac1"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "2141294189830860",
+        "permalink": "https://www.facebook.com/reel/2141294189830860",
+        "elapsedMs": 7700
       }
     }
   ]

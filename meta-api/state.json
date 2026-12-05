@@ -1,32 +1,8 @@
 {
-  "lastIndex": 1,
-  "lastPostedDate": "2026-12-04",
-  "totalPosts": 176,
+  "lastIndex": 2,
+  "lastPostedDate": "2026-12-05",
+  "totalPosts": 177,
   "history": [
-    {
-      "fecha": "2026-10-14T17:50:15.934Z",
-      "fechaPeru": "2026-10-14",
-      "variantIndex": 1,
-      "variantId": 2,
-      "enfoque": "Para la que recién empieza",
-      "endpoint": "photos",
-      "fbPostId": "1177766395421729_122152397025345830",
-      "fbPhotoId": "122152397001345830",
-      "url": "https://www.facebook.com/1177766395421729/posts/122152397025345830",
-      "image": {
-        "source": "unsplash",
-        "query": "paisaje peru",
-        "theme": "general",
-        "photo_id": "7t1w9Sk056Q",
-        "photo_url": "https://images.unsplash.com/photo-1723432886289-b9f1f2cebe85?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NzE4MTh8MHwxfHNlYXJjaHwyMHx8cGFpc2FqZSUyMHBlcnV8ZW58MXwwfHx8MTc5MjAwMDIwOXww&ixlib=rb-4.1.0&q=80&w=1080",
-        "photographer": "Gabriel Istvan",
-        "photographer_url": "https://unsplash.com/@gabrielistvan_fotografia",
-        "alt": "A man standing on top of a mountain next to a river"
-      },
-      "ig": {
-        "error": "container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Wednesday, 14-Oct-26 10:50:15 PDT."
-      }
-    },
     {
       "fecha": "2026-10-15T17:39:36.655Z",
       "fechaPeru": "2026-10-15",
@@ -1202,6 +1178,31 @@
         "containerId": "18163706659564725",
         "permalink": "https://www.instagram.com/p/DghPjkOG5Gk/",
         "elapsedMs": 9563
+      }
+    },
+    {
+      "fecha": "2026-12-05T20:55:38.320Z",
+      "fechaPeru": "2026-12-05",
+      "temporada": "navidad",
+      "variantIndex": 2,
+      "variantId": 3,
+      "enfoque": "Adornos y detalles",
+      "imagen": "https://merkao.org/productos/5440e495-243c-495e-8565-243953108ac1/og.jpg?v=d57f7508d678e3f1",
+      "product": {
+        "id": "5440e495-243c-495e-8565-243953108ac1",
+        "nombre": "Alfombra de Yute Redondo – 120 cm",
+        "link": "https://merkao.org/productos/5440e495-243c-495e-8565-243953108ac1"
+      },
+      "fb": {
+        "postId": "1177766395421729_122162654073345830",
+        "photoId": "122162654049345830",
+        "url": "https://www.facebook.com/1177766395421729/posts/122162654073345830"
+      },
+      "ig": {
+        "mediaId": "18222692494359506",
+        "containerId": "18163941238564725",
+        "permalink": "https://www.instagram.com/p/DglL7rYHxB3/",
+        "elapsedMs": 11064
       }
     }
   ]
