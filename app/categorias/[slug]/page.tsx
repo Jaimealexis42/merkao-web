@@ -8,6 +8,7 @@ import { calcularPrecios, fmt, precioFinal } from '@/lib/precios'
 import { Icon } from '@/lib/icons'
 import { SiteTopnav, SiteFootnav } from '@/components/SiteShell'
 import { CATEGORIAS } from '@/lib/categorias'
+import { coincideBusqueda } from '@/lib/busqueda'
 
 const CAT_BY_SLUG = Object.fromEntries(CATEGORIAS.map((c) => [c.slug, c]))
 
@@ -123,10 +124,9 @@ export default function CategoriaPage() {
   const filtrados = useMemo(() => {
     const min = precioMin ? Number(precioMin) : -Infinity
     const max = precioMax ? Number(precioMax) : Infinity
-    const q = busqueda.trim().toLowerCase()
 
     const items = productos.filter((p) => {
-      if (q && !p.nombre.toLowerCase().includes(q)) return false
+      if (!coincideBusqueda(p.nombre, busqueda)) return false
       // El rango se compara con el precio final que muestra la tarjeta (con IGV y tarifa).
       const final = precioFinal(p.precio, 'PE')
       if (final < min || final > max) return false
