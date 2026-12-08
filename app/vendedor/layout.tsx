@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
+import MerkaoLogo from '@/components/MerkaoLogo'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/useAuth'
@@ -88,7 +89,7 @@ export default function VendedorLayout({ children }: { children: React.ReactNode
           >
             <Icon name="menu" size={20} />
           </button>
-          <a href="/" className="mk-logo">merkao<span className="mk-logo-dot">.org</span></a>
+          <MerkaoLogo />
           <span className="mk-vhdr-tag">Panel de Vendedor</span>
         </div>
 

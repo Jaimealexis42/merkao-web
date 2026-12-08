@@ -2,6 +2,7 @@
 // (/vende, /como-funciona-escrow, /mis-pedidos)
 
 import Link from 'next/link'
+import MerkaoLogo from '@/components/MerkaoLogo'
 import { Icon } from '@/lib/icons'
 
 type Active = 'inicio' | 'mis-pedidos' | 'escrow' | 'vende' | null
@@ -10,9 +11,7 @@ export function SiteTopnav({ active = null, showTrust = false }: { active?: Acti
   return (
     <header className="mk-tnav">
       <div className="mk-tnav-inner">
-        <Link className="mk-logo" href="/">
-          merkao<span className="mk-logo-dot">.org</span>
-        </Link>
+        <MerkaoLogo />
         <nav className="mk-tnav-links">
           <Link className={'mk-tnav-link' + (active === 'inicio' ? ' on' : '')} href="/">Inicio</Link>
           <Link className={'mk-tnav-link' + (active === 'mis-pedidos' ? ' on' : '')} href="/mis-pedidos">Mis pedidos</Link>
@@ -40,9 +39,7 @@ export function SiteFootnav() {
   return (
     <footer className="mk-foot">
       <div className="mk-foot-inner">
-        <Link className="mk-logo" href="/">
-          merkao<span className="mk-logo-dot">.org</span>
-        </Link>
+        <MerkaoLogo footer />
         <nav className="mk-foot-links">
           <Link href="/">Inicio</Link>
           <Link href="/mis-pedidos">Mis pedidos</Link>

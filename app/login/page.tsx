@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { MerkaoIcono } from '@/components/MerkaoLogo'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Icon } from '@/lib/icons'
@@ -51,7 +52,7 @@ export default function LoginPage() {
         <div className="mk-auth-brand-bg" aria-hidden />
 
         <a href="/" className="mk-auth-logo">
-          merkao<span>.org</span>
+          <MerkaoIcono size={34} />merkao
         </a>
 
         <div className="mk-auth-brand-mid">

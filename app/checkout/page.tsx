@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useRef, useState } from 'react'
+import MerkaoLogo from '@/components/MerkaoLogo'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -206,9 +207,7 @@ function CheckoutContent() {
       <>
         <header className="mk-chdr">
           <div className="mk-chdr-inner">
-            <Link href="/" className="mk-logo">
-              merkao<span className="mk-logo-dot">.org</span>
-            </Link>
+            <MerkaoLogo />
             <span className="mk-chdr-secure">
               <Icon name="checkCircle" size={15} stroke={2} /> Pedido recibido
             </span>
@@ -289,9 +288,7 @@ function CheckoutContent() {
       {/* ── Header ── */}
       <header className="mk-chdr">
         <div className="mk-chdr-inner">
-          <Link href="/" className="mk-logo">
-            merkao<span className="mk-logo-dot">.org</span>
-          </Link>
+          <MerkaoLogo />
           <span className="mk-chdr-secure">
             <Icon name="lock" size={15} stroke={1.9} /> Checkout seguro · Pago Escrow
           </span>

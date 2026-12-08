@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import MerkaoLogo from '@/components/MerkaoLogo'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -231,9 +232,7 @@ export default function PedidoPage() {
       {/* ── Header ── */}
       <header className="mk-chdr">
         <div className="mk-chdr-inner">
-          <Link href="/" className="mk-logo">
-            merkao<span className="mk-logo-dot">.org</span>
-          </Link>
+          <MerkaoLogo />
           <span className="mk-chdr-secure">
             <Icon name="shield" size={15} stroke={1.9} /> Pago Escrow protegido
           </span>
