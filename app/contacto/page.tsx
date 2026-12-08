@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { MerkaoIcono } from '@/components/MerkaoLogo'
 import Link from 'next/link'
 import { Icon, type IconName } from '@/lib/icons'
 
@@ -125,7 +126,7 @@ export default function ContactoPage() {
         <div className="mk-auth-brand-bg" aria-hidden />
 
         <Link href="/" className="mk-auth-logo">
-          merkao<span>.org</span>
+          <MerkaoIcono size={34} />merkao
         </Link>
 
         <div className="mk-auth-brand-mid">

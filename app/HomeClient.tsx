@@ -9,6 +9,8 @@ import { Icon, type IconName } from '@/lib/icons'
 import { DEPARTAMENTOS_PERU } from '@/lib/peru-geo'
 import TrackPageView from '@/components/TrackPageView'
 import { CursoIaBanner } from '@/components/CursoIaBanner'
+import MerkaoLogo from '@/components/MerkaoLogo'
+import { esNavidadLima, diasParaNochebuena } from '@/lib/temporada'
 
 /* ─────────────────────────── CONSTANTES ─────────────────────────── */
 
@@ -78,6 +80,14 @@ function getFase(): Fase {
   return 'default'
 }
 const FASE = getFase()
+
+// Navidad: filtro por presupuesto sobre el precio final (con IGV y tarifa)
+type RangoPrecio = 'hasta50' | '50a150' | 'mas150'
+const RANGOS: { id: RangoPrecio; min: number; max: number }[] = [
+  { id: 'hasta50', min: 0, max: 50 },
+  { id: '50a150', min: 50, max: 150 },
+  { id: 'mas150', min: 150, max: Infinity },
+]
 
 function isMesOctubreLima(): boolean {
   // Lima = UTC-5 (sin horario de verano)
@@ -328,6 +338,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
   // 'Lo más nuevo' ordena por fecha de publicación; por defecto, por más vistos.
   const [ordenNuevos, setOrdenNuevos]         = useState(ordenNuevosInicial)
   const [ciudadFiltro, setCiudadFiltro]       = useState('')
+  const [rangoPrecio, setRangoPrecio]         = useState<RangoPrecio | null>(null)
   const totalItems = useCarritoStore((s) => s.totalItems)
   const [agregarAnim, setAgregarAnim]         = useState<string | null>(null)
   const [productos, setProductos]             = useState<Producto[]>([])
@@ -528,9 +539,26 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
     }, 50)
   }
 
-  const productosFiltrados = busqueda.trim()
+  const rango = RANGOS.find((r) => r.id === rangoPrecio)
+  const productosFiltrados = (busqueda.trim()
     ? productos.filter((p) => p.nombre.toLowerCase().includes(busqueda.toLowerCase()))
     : productos
+  ).filter((p) => {
+    if (!rango) return true
+    const total = precioFinal(p.precio, pais) // mismo total que muestra la tarjeta
+    return total > rango.min && total <= rango.max
+  })
+
+  // Navidad (1–25 de diciembre, hora de Lima)
+  const navidad = esNavidadLima()
+  const diasNochebuena = diasParaNochebuena()
+  const L = (es: string, en: string, pt: string) => (lang === 'en' ? en : lang === 'pt' ? pt : es)
+  const tituloRango = (id: RangoPrecio) =>
+    id === 'hasta50' ? L('Hasta S/ 50', 'Up to S/ 50', 'Até S/ 50')
+    : id === '50a150' ? L('S/ 50 a S/ 150', 'S/ 50 to S/ 150', 'S/ 50 a S/ 150')
+    : L('Más de S/ 150', 'Over S/ 150', 'Acima de S/ 150')
+  const verRango = (id: RangoPrecio) => { setBusqueda(''); setRangoPrecio(id); goToShop(0) }
+  const verPanetones = () => { setRangoPrecio(null); setBusqueda('paneton'); goToShop(0) }
 
   const arancelInfo = ARANCELES[pais]
   const userLabel   = user?.email ? user.email.split('@')[0] : null
@@ -540,11 +568,23 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
   return (
     <>
       <TrackPageView />
+      {navidad && (
+        <div className="mk-xmas-strip">
+          {diasNochebuena > 1
+            ? L(`Navidad en Merkao: faltan ${diasNochebuena} días para Nochebuena`, `Christmas at Merkao: ${diasNochebuena} days to Christmas Eve`, `Natal no Merkao: faltam ${diasNochebuena} dias para a véspera de Natal`)
+            : diasNochebuena === 1
+              ? L('Navidad en Merkao: mañana es Nochebuena', 'Christmas at Merkao: Christmas Eve is tomorrow', 'Natal no Merkao: amanhã é véspera de Natal')
+              : diasNochebuena === 0
+                ? L('¡Hoy es Nochebuena!', 'It is Christmas Eve!', 'Hoje é véspera de Natal!')
+                : L('¡Feliz Navidad!', 'Merry Christmas!', 'Feliz Natal!')}
+          <a href="#mk-navidad">{L('Ver regalos', 'See gifts', 'Ver presentes')}</a>
+        </div>
+      )}
       {/* ══════════════════ HEADER ══════════════════ */}
       <header className="mk-hdr">
         <div className="mk-hdr-top">
           <div className="mk-hdr-inner">
-            <a className="mk-logo" href="/">merkao<span className="mk-logo-dot">.org</span></a>
+            <MerkaoLogo />
             {FASE === 'feriado6ago' && (
               <span className="mk-fiestas" aria-label="Batalla de Junín 6 de Agosto">
                 <span className="mk-fiestas-red">¡Batalla de Junín!</span>
@@ -685,6 +725,11 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
               {lang === 'en' ? 'All categories' : lang === 'pt' ? 'Todas as categorias' : 'Todas las categorías'}
             </a>
             <div className="mk-nav-cats">
+              {navidad && (
+                <a href="#mk-navidad" className="mk-nav-cat xmas">
+                  <Icon name="star" size={16} stroke={1.8} /> {L('Navidad', 'Christmas', 'Natal')}
+                </a>
+              )}
               <button onClick={() => goToShop(0, true)} className="mk-nav-cat accent">
                 <Icon name="flame" size={16} stroke={1.8} />
                 {lang === 'en' ? 'Newest' : lang === 'pt' ? 'Novidades' : 'Lo más nuevo'}
@@ -756,6 +801,42 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
             ))}
           </div>
         </section>
+
+        {/* NAVIDAD (1–25 de diciembre) */}
+        {navidad && (
+          <section id="mk-navidad" className="mk-xmas" aria-labelledby="mk-navidad-titulo">
+            <span className="mk-xmas-eyebrow">{L('NAVIDAD EN MERKAO', 'CHRISTMAS AT MERKAO', 'NATAL NO MERKAO')}</span>
+            <h2 id="mk-navidad-titulo">{L('Regala algo hecho en el Perú', 'Give something made in Peru', 'Presenteie algo feito no Peru')}</h2>
+            <p className="mk-xmas-sub">
+              {L(
+                'Panetones, artesanías, decoración y juguetes de emprendedores peruanos. Pagas con tarjeta y tu dinero queda retenido hasta que confirmes que recibiste tu pedido.',
+                'Panettones, crafts, decorations and toys from Peruvian entrepreneurs. You pay by card and your money is held until you confirm you received your order.',
+                'Panetones, artesanato, decoração e brinquedos de empreendedores peruanos. Você paga com cartão e seu dinheiro fica retido até você confirmar o recebimento.',
+              )}
+            </p>
+            <div className="mk-xmas-rangos">
+              {RANGOS.map((r) => (
+                <button key={r.id} type="button" className="mk-xmas-rango" onClick={() => verRango(r.id)}>
+                  <strong>{tituloRango(r.id)}</strong>
+                  <span>{L('Ver regalos →', 'See gifts →', 'Ver presentes →')}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mk-xmas-chips">
+              <b>{L('Ideas por categoría:', 'Ideas by category:', 'Ideias por categoria:')}</b>
+              {[3, 5, 4, 1, 2, 6].map((id) => (
+                <a key={id} href={`/categorias/${CAT_SLUG[id]}`} className="mk-xmas-chip">{catNames[id]}</a>
+              ))}
+            </div>
+            <div className="mk-xmas-empresas">
+              <p>
+                <strong>{L('Regalos para tu empresa:', 'Gifts for your company:', 'Presentes para sua empresa:')}</strong>{' '}
+                {L('panetones personalizados para tu equipo y tus clientes.', 'custom panettones for your team and clients.', 'panetones personalizados para sua equipe e clientes.')}
+              </p>
+              <button type="button" onClick={verPanetones}>{L('Ver panetones', 'See panettones', 'Ver panetones')}</button>
+            </div>
+          </section>
+        )}
 
         {/* ESCROW strip */}
         <a className="mk-escrow" href="#escrow-info">
@@ -845,11 +926,16 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
                     · {ciudadFiltro}
                   </span>
                 )}
+                {rangoPrecio && (
+                  <span style={{ marginLeft: 12, fontSize: 14, fontWeight: 600, color: 'var(--brand-700)' }}>
+                    · {tituloRango(rangoPrecio)}
+                  </span>
+                )}
               </h2>
-              {(categoriaFiltro !== 0 || ciudadFiltro || busqueda) && (
+              {(categoriaFiltro !== 0 || ciudadFiltro || busqueda || rangoPrecio) && (
                 <button
                   className="mk-block-link"
-                  onClick={() => { setCategoriaFiltro(0); setCiudadFiltro(''); setBusqueda('') }}
+                  onClick={() => { setCategoriaFiltro(0); setCiudadFiltro(''); setBusqueda(''); setRangoPrecio(null) }}
                 >
                   {tr.see_all}
                 </button>
@@ -973,7 +1059,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
                   <Icon name="search" size={40} stroke={1.5} style={{ color: 'var(--muted-2)', margin: '0 auto 12px' }} />
                   <p style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>{tr.no_products}</p>
                   <button
-                    onClick={() => { setBusqueda(''); setCategoriaFiltro(0); setCiudadFiltro('') }}
+                    onClick={() => { setBusqueda(''); setCategoriaFiltro(0); setCiudadFiltro(''); setRangoPrecio(null) }}
                     className="mk-btn mk-btn-ghost"
                     style={{ marginTop: 16 }}
                   >
@@ -1036,7 +1122,7 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
       <footer className="mk-footer">
         <div className="mk-footer-inner">
           <div className="mk-footer-brand">
-            <a className="mk-logo mk-logo-foot" href="/">merkao<span className="mk-logo-dot">.org</span></a>
+            <MerkaoLogo footer />
             <p>
               {lang === 'en'
                 ? 'The Peruvian marketplace. Buy and sell across Peru with protected payment.'

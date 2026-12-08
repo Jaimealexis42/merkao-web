@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense, useEffect, useState } from 'react'
+import { MerkaoIcono } from '@/components/MerkaoLogo'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Icon, type IconName } from '@/lib/icons'
@@ -105,7 +106,7 @@ function RegisterForm() {
         <div className="mk-auth-brand-bg" aria-hidden />
 
         <a href="/" className="mk-auth-logo">
-          merkao<span>.org</span>
+          <MerkaoIcono size={34} />merkao
         </a>
 
         <div className="mk-auth-brand-mid">

@@ -1,5 +1,6 @@
 'use client'
 import { useCarritoStore } from '@/src/store/carritoStore'
+import MerkaoLogo from '@/components/MerkaoLogo'
 import { fmt, TARIFA_SERVICIO } from '@/lib/precios'
 import { Icon } from '@/lib/icons'
 
@@ -27,7 +28,7 @@ export default function CarritoPage() {
       {/* ── Header ── */}
       <header className="mk-chdr">
         <div className="mk-chdr-inner">
-          <a href="/" className="mk-logo">merkao<span className="mk-logo-dot">.org</span></a>
+          <MerkaoLogo />
           <div className="mk-chdr-secure">
             <Icon name="lock" size={15} stroke={1.9} /> Compra segura · Pago protegido con Escrow
           </div>

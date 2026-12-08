@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import MerkaoLogo from '@/components/MerkaoLogo'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -270,9 +271,7 @@ export default function ProductoDetalle() {
       {/* ── Header compacto ── */}
       <header className="mk-phdr">
         <div className="mk-phdr-inner">
-          <Link href="/" className="mk-logo">
-            merkao<span className="mk-logo-dot">.org</span>
-          </Link>
+          <MerkaoLogo />
           <div className="mk-phdr-search">
             <input placeholder="Buscar productos, marcas y categorías…" />
             <button className="mk-phdr-search-btn" aria-label="Buscar">
