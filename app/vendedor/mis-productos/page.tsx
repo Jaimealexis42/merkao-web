@@ -5,6 +5,7 @@ import { useAuth } from '@/lib/useAuth'
 import { getPct } from '@/lib/comisiones'
 import { fmt } from '@/lib/precios'
 import { Icon } from '@/lib/icons'
+import { coincideBusqueda } from '@/lib/busqueda'
 
 const MAX_FOTOS = 4
 const MAX_MB    = 5
@@ -180,7 +181,7 @@ export default function MisProductos() {
     if (tab === 'activo'   && p.estado !== 'activo') return false
     if (tab === 'sinstock' && p.stock !== 0)         return false
     if (tab === 'inactivo' && p.estado !== 'inactivo') return false
-    if (busqueda && !p.nombre.toLowerCase().includes(busqueda.toLowerCase())) return false
+    if (!coincideBusqueda(p.nombre, busqueda)) return false
     return true
   })
 

@@ -10,6 +10,7 @@ import { DEPARTAMENTOS_PERU } from '@/lib/peru-geo'
 import TrackPageView from '@/components/TrackPageView'
 import { CursoIaBanner } from '@/components/CursoIaBanner'
 import MerkaoLogo from '@/components/MerkaoLogo'
+import { coincideBusqueda } from '@/lib/busqueda'
 import { esNavidadLima, diasParaNochebuena } from '@/lib/temporada'
 
 /* ─────────────────────────── CONSTANTES ─────────────────────────── */
@@ -540,10 +541,8 @@ export default function Home({ mostrarCursoIa, ordenNuevosInicial }: HomeProps) 
   }
 
   const rango = RANGOS.find((r) => r.id === rangoPrecio)
-  const productosFiltrados = (busqueda.trim()
-    ? productos.filter((p) => p.nombre.toLowerCase().includes(busqueda.toLowerCase()))
-    : productos
-  ).filter((p) => {
+  const productosFiltrados = productos.filter((p) => {
+    if (!coincideBusqueda(p.nombre, busqueda)) return false
     if (!rango) return true
     const total = precioFinal(p.precio, pais) // mismo total que muestra la tarjeta
     return total > rango.min && total <= rango.max

@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { calcularPrecios, fmt, precioFinal } from '@/lib/precios'
 import { Icon, type IconName } from '@/lib/icons'
 import { SiteTopnav, SiteFootnav } from '@/components/SiteShell'
+import { coincideBusqueda } from '@/lib/busqueda'
 
 type Tienda = {
   id: string
@@ -115,9 +116,8 @@ export default function TiendaPublicaPage() {
   }, [productos])
 
   const filtrados = useMemo(() => {
-    const q = busqueda.trim().toLowerCase()
     const items = productos.filter((p) => {
-      if (q && !p.nombre.toLowerCase().includes(q)) return false
+      if (!coincideBusqueda(p.nombre, busqueda)) return false
       if (categoria !== 0 && p.categoria_id !== categoria) return false
       return true
     })
