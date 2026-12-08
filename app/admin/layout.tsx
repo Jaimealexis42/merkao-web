@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { MerkaoIcono } from '@/components/MerkaoLogo'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/useAuth'
@@ -56,9 +57,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       }}>
         <a
           href="/"
-          style={{ fontWeight: 900, fontSize: 18, color: '#fff', textDecoration: 'none', letterSpacing: '-.02em', marginRight: 32 }}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 900, fontSize: 18, color: '#fff', textDecoration: 'none', letterSpacing: '-.02em', marginRight: 32 }}
         >
-          merkao<span style={{ color: '#3b82f6' }}>.org</span>
+          <MerkaoIcono size={24} />merkao
         </a>
 
         <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: '#64748b', marginRight: 24, textTransform: 'uppercase' }}>

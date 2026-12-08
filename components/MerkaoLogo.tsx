@@ -52,11 +52,8 @@ export default function MerkaoLogo({ footer = false }: { footer?: boolean }) {
   useEffect(() => {
     if (!esNavidadLima()) return
     setNavidad(true)
-    if (!footer) {
-      const icono = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]')
-      if (icono) icono.href = '/favicon-navidad.svg'
-    }
-  }, [footer])
+    // El ícono de la pestaña no cambia: Google lo toma para los resultados de búsqueda.
+  }, [])
 
   return (
     <Link href="/" className={footer ? 'mk-logo mk-logo-foot' : 'mk-logo'}>
