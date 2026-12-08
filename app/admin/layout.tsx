@@ -50,55 +50,31 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'system-ui, sans-serif' }}>
 
       {/* Top nav */}
-      <nav style={{
-        background: '#0b1220', color: '#fff',
-        display: 'flex', alignItems: 'center', gap: 0,
-        padding: '0 24px', height: 52, position: 'sticky', top: 0, zIndex: 100,
-      }}>
-        <a
-          href="/"
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 900, fontSize: 18, color: '#fff', textDecoration: 'none', letterSpacing: '-.02em', marginRight: 32 }}
-        >
+      <nav className="mk-adm-nav">
+        <a href="/" className="mk-adm-logo">
           <MerkaoIcono size={24} />merkao
         </a>
 
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: '#64748b', marginRight: 24, textTransform: 'uppercase' }}>
-          Admin
-        </span>
+        <span className="mk-adm-tag">Admin</span>
 
-        {NAV.map((item) => {
-          const isActive = pathname.startsWith(item.href)
-          const isSoporte = item.href === '/admin/soporte'
-          return (
-            <a
-              key={item.href}
-              href={item.href}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 7,
-                padding: '0 14px', height: 52, textDecoration: 'none',
-                fontSize: 14, fontWeight: isActive ? 700 : 400,
-                color: isActive ? '#fff' : '#94a3b8',
-                borderBottom: isActive ? '2px solid #3b82f6' : '2px solid transparent',
-                transition: 'color .15s',
-              }}
-            >
-              {item.label}
-              {isSoporte && unread > 0 && (
-                <span style={{
-                  background: '#ef4444', color: '#fff',
-                  borderRadius: 20, fontSize: 11, fontWeight: 700,
-                  padding: '1px 6px', lineHeight: '18px',
-                  minWidth: 18, textAlign: 'center',
-                }}>
-                  {unread}
-                </span>
-              )}
-            </a>
-          )
-        })}
+        <div className="mk-adm-links">
+          {NAV.map((item) => {
+            const isActive = pathname.startsWith(item.href)
+            const isSoporte = item.href === '/admin/soporte'
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                className={isActive ? 'mk-adm-link on' : 'mk-adm-link'}
+              >
+                {item.label}
+                {isSoporte && unread > 0 && <span className="mk-adm-badge">{unread}</span>}
+              </a>
+            )
+          })}
+        </div>
 
-        <div style={{ flex: 1 }} />
-        <span style={{ fontSize: 12, color: '#475569' }}>{user.email}</span>
+        <span className="mk-adm-email">{user.email}</span>
       </nav>
 
       {/* Page content */}
