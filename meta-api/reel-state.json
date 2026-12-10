@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-07",
-  "totalReels": 173,
+  "lastReelDate": "2026-12-09",
+  "totalReels": 174,
   "history": [
-    {
-      "fecha": "2026-10-17T16:10:50.245Z",
-      "fechaPeru": "2026-10-17",
-      "product": {
-        "id": "a6a26730-79db-4615-b02f-9f22fb2cd6d9",
-        "nombre": "Polo de algodón pima peruano — Pack x3",
-        "ciudad": "Lima",
-        "precio": 65
-      },
-      "ig": {
-        "error": "todos los hosts fallaron: uploadTmpfiles: HTTP 520: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no- | uploadFileio: Unexpected token '<', \"<html>\n<he\"... is not valid JSON | upload0x0: HTTP 503: uploads disabled because it’s been almost nothing but AI botnet spam for the past few months. will be back with a few changes at some point. no ETA."
-      },
-      "fb": {
-        "videoId": "1818545409164955",
-        "permalink": "https://www.facebook.com/reel/1818545409164955",
-        "elapsedMs": 6069
-      }
-    },
     {
       "fecha": "2026-10-18T16:25:09.116Z",
       "fechaPeru": "2026-10-18",
@@ -904,6 +886,25 @@
         "videoId": "2724716261279996",
         "permalink": "https://www.facebook.com/reel/2724716261279996",
         "elapsedMs": 7574
+      }
+    },
+    {
+      "fecha": "2026-12-10T03:44:33.775Z",
+      "fechaPeru": "2026-12-09",
+      "product": {
+        "id": "bfcdd4a5-5ade-46ab-b27a-d3ff0a3c44a0",
+        "nombre": "Nacimiento estilo Pop hecho a mano – 5 piezas",
+        "ciudad": "Lima",
+        "precio": 270,
+        "link": "https://merkao.org/productos/bfcdd4a5-5ade-46ab-b27a-d3ff0a3c44a0"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "4153354554969715",
+        "permalink": "https://www.facebook.com/reel/4153354554969715",
+        "elapsedMs": 8535
       }
     }
   ]
