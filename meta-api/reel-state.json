@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-12",
-  "totalReels": 176,
+  "lastReelDate": "2026-12-13",
+  "totalReels": 177,
   "history": [
-    {
-      "fecha": "2026-10-20T17:50:01.809Z",
-      "fechaPeru": "2026-10-20",
-      "product": {
-        "id": "4f45299d-7db1-41d8-8d74-cb8bc4640787",
-        "nombre": "Café especial Villa Rica 500 g — Molido",
-        "ciudad": "Pasco",
-        "precio": 35
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Tuesday, 20-Oct-26 10:49:53 PDT."
-      },
-      "fb": {
-        "videoId": "1821261018912534",
-        "permalink": "https://www.facebook.com/reel/1821261018912534",
-        "elapsedMs": 7813
-      }
-    },
     {
       "fecha": "2026-10-21T17:56:45.802Z",
       "fechaPeru": "2026-10-21",
@@ -907,6 +889,25 @@
         "videoId": "1920605178938950",
         "permalink": "https://www.facebook.com/reel/1920605178938950",
         "elapsedMs": 8197
+      }
+    },
+    {
+      "fecha": "2026-12-13T05:46:55.534Z",
+      "fechaPeru": "2026-12-13",
+      "product": {
+        "id": "45a96305-c019-49e6-9b52-e6185baf1d53",
+        "nombre": "CAMARA PARA AUTO",
+        "ciudad": "Arequipa",
+        "precio": 170,
+        "link": "https://merkao.org/productos/45a96305-c019-49e6-9b52-e6185baf1d53"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "1171399905824475",
+        "permalink": "https://www.facebook.com/reel/1171399905824475",
+        "elapsedMs": 6514
       }
     }
   ]

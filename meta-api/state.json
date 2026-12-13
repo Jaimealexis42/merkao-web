@@ -1,32 +1,8 @@
 {
-  "lastIndex": 2,
-  "lastPostedDate": "2026-12-12",
-  "totalPosts": 184,
+  "lastIndex": 3,
+  "lastPostedDate": "2026-12-13",
+  "totalPosts": 185,
   "history": [
-    {
-      "fecha": "2026-10-22T17:52:58.037Z",
-      "fechaPeru": "2026-10-22",
-      "variantIndex": 2,
-      "variantId": 3,
-      "enfoque": "Artesana / productora regional",
-      "endpoint": "photos",
-      "fbPostId": "1177766395421729_122153970279345830",
-      "fbPhotoId": "122153970255345830",
-      "url": "https://www.facebook.com/1177766395421729/posts/122153970279345830",
-      "image": {
-        "source": "unsplash",
-        "query": "weaving peru",
-        "theme": "artesania",
-        "photo_id": "pLgm1WQttps",
-        "photo_url": "https://images.unsplash.com/photo-1783660107893-aa8554a9bc39?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NzE4MTh8MHwxfHNlYXJjaHwxMnx8d2VhdmluZyUyMHBlcnV8ZW58MXwwfHx8MTc5MjY5MTU3M3ww&ixlib=rb-4.1.0&q=80&w=1080",
-        "photographer": "Timothy Cohen",
-        "photographer_url": "https://unsplash.com/@timdavhen",
-        "alt": "Two women in traditional hats sit overlooking a mountain city"
-      },
-      "ig": {
-        "error": "container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Thursday, 22-Oct-26 10:52:57 PDT."
-      }
-    },
     {
       "fecha": "2026-10-23T17:46:06.627Z",
       "fechaPeru": "2026-10-23",
@@ -1202,6 +1178,31 @@
         "containerId": "18164903032564725",
         "permalink": "https://www.instagram.com/p/Dg1oLUlDnqY/",
         "elapsedMs": 9856
+      }
+    },
+    {
+      "fecha": "2026-12-13T05:44:33.527Z",
+      "fechaPeru": "2026-12-13",
+      "temporada": "navidad",
+      "variantIndex": 3,
+      "variantId": 4,
+      "enfoque": "Vende en la campaña",
+      "imagen": "https://merkao.org/productos/45a96305-c019-49e6-9b52-e6185baf1d53/og.jpg?v=59d68a455423e2cf",
+      "product": {
+        "id": "45a96305-c019-49e6-9b52-e6185baf1d53",
+        "nombre": "CAMARA PARA AUTO",
+        "link": "https://merkao.org/productos/45a96305-c019-49e6-9b52-e6185baf1d53"
+      },
+      "fb": {
+        "postId": "1177766395421729_122163963051345830",
+        "photoId": "122163963027345830",
+        "url": "https://www.facebook.com/1177766395421729/posts/122163963051345830"
+      },
+      "ig": {
+        "mediaId": "18215802190368237",
+        "containerId": "18165062842564725",
+        "permalink": "https://www.instagram.com/p/Dg4KB34mwlm/",
+        "elapsedMs": 9137
       }
     }
   ]
