@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-13",
-  "totalReels": 177,
+  "lastReelDate": "2026-12-14",
+  "totalReels": 178,
   "history": [
-    {
-      "fecha": "2026-10-22T17:53:31.396Z",
-      "fechaPeru": "2026-10-22",
-      "product": {
-        "id": "1a3394c1-f45f-4312-8482-b79421abcaf2",
-        "nombre": "Cerámica Chulucanas — Jarrón decorativo grande",
-        "ciudad": "Piura",
-        "precio": 220
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Thursday, 22-Oct-26 10:53:23 PDT."
-      },
-      "fb": {
-        "videoId": "1415413890573260",
-        "permalink": "https://www.facebook.com/reel/1415413890573260",
-        "elapsedMs": 7680
-      }
-    },
     {
       "fecha": "2026-10-23T17:46:39.919Z",
       "fechaPeru": "2026-10-23",
@@ -907,6 +889,25 @@
       },
       "fb": {
         "error": "fb upload 400: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
+      }
+    },
+    {
+      "fecha": "2026-12-14T06:49:49.563Z",
+      "fechaPeru": "2026-12-14",
+      "product": {
+        "id": "8ca99cc8-9c5c-44e1-b12f-22cefb3333db",
+        "nombre": "TRIMOTO ELECTRICA KIDS",
+        "ciudad": "Lima",
+        "precio": 460,
+        "link": "https://merkao.org/productos/8ca99cc8-9c5c-44e1-b12f-22cefb3333db"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "1527377525914899",
+        "permalink": "https://www.facebook.com/reel/1527377525914899",
+        "elapsedMs": 8611
       }
     }
   ]
