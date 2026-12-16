@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-14",
-  "totalReels": 178,
+  "lastReelDate": "2026-12-16",
+  "totalReels": 179,
   "history": [
-    {
-      "fecha": "2026-10-23T17:46:39.919Z",
-      "fechaPeru": "2026-10-23",
-      "product": {
-        "id": "1a3394c1-f45f-4312-8482-b79421abcaf2",
-        "nombre": "Cerámica Chulucanas — Jarrón decorativo grande",
-        "ciudad": "Piura",
-        "precio": 220
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Friday, 23-Oct-26 10:46:30 PDT."
-      },
-      "fb": {
-        "videoId": "1165705832450796",
-        "permalink": "https://www.facebook.com/reel/1165705832450796",
-        "elapsedMs": 9638
-      }
-    },
     {
       "fecha": "2026-10-24T16:28:33.026Z",
       "fechaPeru": "2026-10-24",
@@ -908,6 +890,25 @@
         "videoId": "1527377525914899",
         "permalink": "https://www.facebook.com/reel/1527377525914899",
         "elapsedMs": 8611
+      }
+    },
+    {
+      "fecha": "2026-12-16T06:10:42.615Z",
+      "fechaPeru": "2026-12-16",
+      "product": {
+        "id": "bfcdd4a5-5ade-46ab-b27a-d3ff0a3c44a0",
+        "nombre": "Nacimiento estilo Pop hecho a mano – 5 piezas",
+        "ciudad": "Lima",
+        "precio": 270,
+        "link": "https://merkao.org/productos/bfcdd4a5-5ade-46ab-b27a-d3ff0a3c44a0"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "1709047073943908",
+        "permalink": "https://www.facebook.com/reel/1709047073943908",
+        "elapsedMs": 8080
       }
     }
   ]
