@@ -1,32 +1,8 @@
 {
-  "lastIndex": 0,
-  "lastPostedDate": "2026-12-17",
-  "totalPosts": 189,
+  "lastIndex": 1,
+  "lastPostedDate": "2026-12-18",
+  "totalPosts": 190,
   "history": [
-    {
-      "fecha": "2026-10-27T18:35:35.576Z",
-      "fechaPeru": "2026-10-27",
-      "variantIndex": 0,
-      "variantId": 1,
-      "enfoque": "Comparativa con números",
-      "endpoint": "photos",
-      "fbPostId": "1177766395421729_122154925695345830",
-      "fbPhotoId": "122154925671345830",
-      "url": "https://www.facebook.com/1177766395421729/posts/122154925695345830",
-      "image": {
-        "source": "unsplash",
-        "query": "paisaje peru",
-        "theme": "general",
-        "photo_id": "qTHRF2rvGjA",
-        "photo_url": "https://images.unsplash.com/photo-1570553603941-c50de855fdac?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NzE4MTh8MHwxfHNlYXJjaHwyfHxwYWlzYWplJTIwcGVydXxlbnwxfDB8fHwxNzkzMTI2MTMwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-        "photographer": "Wolfgang Lutz",
-        "photographer_url": "https://unsplash.com/@wolfi",
-        "alt": "river between mountain"
-      },
-      "ig": {
-        "error": "container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Tuesday, 27-Oct-26 11:35:35 PDT."
-      }
-    },
     {
       "fecha": "2026-10-28T18:41:47.220Z",
       "fechaPeru": "2026-10-28",
@@ -1199,6 +1175,31 @@
         "containerId": "18166071547564725",
         "permalink": "https://www.instagram.com/p/DhDx7SvGPxu/",
         "elapsedMs": 8732
+      }
+    },
+    {
+      "fecha": "2026-12-18T17:54:19.704Z",
+      "fechaPeru": "2026-12-18",
+      "temporada": "navidad",
+      "variantIndex": 1,
+      "variantId": 2,
+      "enfoque": "Compra protegida para Navidad",
+      "imagen": "https://merkao.org/productos/52c6e9fa-2835-4b68-8a03-4e1145818465/og.jpg?v=955457c30ac610ec",
+      "product": {
+        "id": "52c6e9fa-2835-4b68-8a03-4e1145818465",
+        "nombre": "PANETON & PANETON PERSONALIZADO PARA EMPRESAS",
+        "link": "https://merkao.org/productos/52c6e9fa-2835-4b68-8a03-4e1145818465"
+      },
+      "fb": {
+        "postId": "1177766395421729_122164885365345830",
+        "photoId": "122164885341345830",
+        "url": "https://www.facebook.com/1177766395421729/posts/122164885365345830"
+      },
+      "ig": {
+        "mediaId": "18038634788888679",
+        "containerId": "18166221946564725",
+        "permalink": "https://www.instagram.com/p/DhGVhOXmi3M/",
+        "elapsedMs": 9541
       }
     }
   ]
