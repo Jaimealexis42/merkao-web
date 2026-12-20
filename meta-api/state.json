@@ -1,32 +1,8 @@
 {
-  "lastIndex": 2,
-  "lastPostedDate": "2026-12-19",
-  "totalPosts": 191,
+  "lastIndex": 3,
+  "lastPostedDate": "2026-12-20",
+  "totalPosts": 192,
   "history": [
-    {
-      "fecha": "2026-10-29T18:49:51.558Z",
-      "fechaPeru": "2026-10-29",
-      "variantIndex": 2,
-      "variantId": 3,
-      "enfoque": "Artesana / productora regional",
-      "endpoint": "photos",
-      "fbPostId": "1177766395421729_122155304343345830",
-      "fbPhotoId": "122155304313345830",
-      "url": "https://www.facebook.com/1177766395421729/posts/122155304343345830",
-      "image": {
-        "source": "unsplash",
-        "query": "weaving peru",
-        "theme": "artesania",
-        "photo_id": "ts19E-Kjst4",
-        "photo_url": "https://images.unsplash.com/photo-1550290129-41b39a6fdfe8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NzE4MTh8MHwxfHNlYXJjaHwxNXx8d2VhdmluZyUyMHBlcnV8ZW58MXwwfHx8MTc5MzI5OTc4OHww&ixlib=rb-4.1.0&q=80&w=1080",
-        "photographer": "Persnickety Prints",
-        "photographer_url": "https://unsplash.com/@persnicketyprints",
-        "alt": "group of women wearing pleated dresses near barn"
-      },
-      "ig": {
-        "error": "container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Thursday, 29-Oct-26 11:49:51 PDT."
-      }
-    },
     {
       "fecha": "2026-10-30T18:27:00.607Z",
       "fechaPeru": "2026-10-30",
@@ -1201,6 +1177,31 @@
         "containerId": "18166424299564725",
         "permalink": "https://www.instagram.com/p/DhI2Ll3IDAK/",
         "elapsedMs": 11345
+      }
+    },
+    {
+      "fecha": "2026-12-20T17:30:21.369Z",
+      "fechaPeru": "2026-12-20",
+      "temporada": "navidad",
+      "variantIndex": 3,
+      "variantId": 4,
+      "enfoque": "Vende en la campaña",
+      "imagen": "https://merkao.org/productos/45a96305-c019-49e6-9b52-e6185baf1d53/og.jpg?v=59d68a455423e2cf",
+      "product": {
+        "id": "45a96305-c019-49e6-9b52-e6185baf1d53",
+        "nombre": "CAMARA PARA AUTO",
+        "link": "https://merkao.org/productos/45a96305-c019-49e6-9b52-e6185baf1d53"
+      },
+      "fb": {
+        "postId": "1177766395421729_122165186673345830",
+        "photoId": "122165186649345830",
+        "url": "https://www.facebook.com/1177766395421729/posts/122165186673345830"
+      },
+      "ig": {
+        "mediaId": "18347808901272527",
+        "containerId": "18166647385564725",
+        "permalink": "https://www.instagram.com/p/DhLcXN2EW22/",
+        "elapsedMs": 11152
       }
     }
   ]

@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-19",
-  "totalReels": 181,
+  "lastReelDate": "2026-12-20",
+  "totalReels": 182,
   "history": [
-    {
-      "fecha": "2026-10-26T19:04:32.224Z",
-      "fechaPeru": "2026-10-26",
-      "product": {
-        "id": "a6a26730-79db-4615-b02f-9f22fb2cd6d9",
-        "nombre": "Polo de algodón pima peruano — Pack x3",
-        "ciudad": "Lima",
-        "precio": 65
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Monday, 26-Oct-26 12:04:23 PDT."
-      },
-      "fb": {
-        "videoId": "1802789460624331",
-        "permalink": "https://www.facebook.com/reel/1802789460624331",
-        "elapsedMs": 8608
-      }
-    },
     {
       "fecha": "2026-10-27T18:36:07.313Z",
       "fechaPeru": "2026-10-27",
@@ -911,6 +893,25 @@
         "videoId": "1745879410425245",
         "permalink": "https://www.facebook.com/reel/1745879410425245",
         "elapsedMs": 9826
+      }
+    },
+    {
+      "fecha": "2026-12-20T17:32:50.378Z",
+      "fechaPeru": "2026-12-20",
+      "product": {
+        "id": "45a96305-c019-49e6-9b52-e6185baf1d53",
+        "nombre": "CAMARA PARA AUTO",
+        "ciudad": "Arequipa",
+        "precio": 170,
+        "link": "https://merkao.org/productos/45a96305-c019-49e6-9b52-e6185baf1d53"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "1200195065737550",
+        "permalink": "https://www.facebook.com/reel/1200195065737550",
+        "elapsedMs": 7133
       }
     }
   ]
