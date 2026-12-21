@@ -1,32 +1,8 @@
 {
-  "lastIndex": 3,
-  "lastPostedDate": "2026-12-20",
-  "totalPosts": 192,
+  "lastIndex": 4,
+  "lastPostedDate": "2026-12-21",
+  "totalPosts": 193,
   "history": [
-    {
-      "fecha": "2026-10-30T18:27:00.607Z",
-      "fechaPeru": "2026-10-30",
-      "variantIndex": 3,
-      "variantId": 4,
-      "enfoque": "Pregunta abierta a la comunidad",
-      "endpoint": "photos",
-      "fbPostId": "1177766395421729_122155486773345830",
-      "fbPhotoId": "122155486749345830",
-      "url": "https://www.facebook.com/1177766395421729/posts/122155486773345830",
-      "image": {
-        "source": "unsplash",
-        "query": "paisaje peru",
-        "theme": "general",
-        "photo_id": "FqlHXqzBIOI",
-        "photo_url": "https://images.unsplash.com/photo-1725413532203-e396d5852d14?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NzE4MTh8MHwxfHNlYXJjaHw0fHxwYWlzYWplJTIwcGVydXxlbnwxfDB8fHwxNzkzMjEyOTAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
-        "photographer": "Josep Garip",
-        "photographer_url": "https://unsplash.com/@josep_garip",
-        "alt": "A scenic view of a valley with a mountain in the background"
-      },
-      "ig": {
-        "error": "container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Friday, 30-Oct-26 11:27:00 PDT."
-      }
-    },
     {
       "fecha": "2026-10-31T17:32:34.440Z",
       "fechaPeru": "2026-10-31",
@@ -1202,6 +1178,31 @@
         "containerId": "18166647385564725",
         "permalink": "https://www.instagram.com/p/DhLcXN2EW22/",
         "elapsedMs": 11152
+      }
+    },
+    {
+      "fecha": "2026-12-21T21:25:52.640Z",
+      "fechaPeru": "2026-12-21",
+      "temporada": "navidad",
+      "variantIndex": 4,
+      "variantId": 5,
+      "enfoque": "Pregunta navideña",
+      "imagen": "https://merkao.org/productos/8ca99cc8-9c5c-44e1-b12f-22cefb3333db/og.jpg?v=7a4621501e9b8c1e",
+      "product": {
+        "id": "8ca99cc8-9c5c-44e1-b12f-22cefb3333db",
+        "nombre": "TRIMOTO ELECTRICA KIDS",
+        "link": "https://merkao.org/productos/8ca99cc8-9c5c-44e1-b12f-22cefb3333db"
+      },
+      "fb": {
+        "postId": "1177766395421729_122165378559345830",
+        "photoId": "122165378535345830",
+        "url": "https://www.facebook.com/1177766395421729/posts/122165378559345830"
+      },
+      "ig": {
+        "mediaId": "17986418220004489",
+        "containerId": "18166807519564725",
+        "permalink": "https://www.instagram.com/p/DhOcHCQmfG8/",
+        "elapsedMs": 11748
       }
     }
   ]

@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-20",
-  "totalReels": 182,
+  "lastReelDate": "2026-12-21",
+  "totalReels": 183,
   "history": [
-    {
-      "fecha": "2026-10-27T18:36:07.313Z",
-      "fechaPeru": "2026-10-27",
-      "product": {
-        "id": "f6d3d48d-6fb5-4ac2-b2e9-da0b80040e79",
-        "nombre": "Quinua orgánica blanca Puno — 5 kg",
-        "ciudad": "Puno",
-        "precio": 45
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Tuesday, 27-Oct-26 11:35:59 PDT."
-      },
-      "fb": {
-        "videoId": "1108754735345861",
-        "permalink": "https://www.facebook.com/reel/1108754735345861",
-        "elapsedMs": 7218
-      }
-    },
     {
       "fecha": "2026-10-28T18:42:24.985Z",
       "fechaPeru": "2026-10-28",
@@ -912,6 +894,25 @@
         "videoId": "1200195065737550",
         "permalink": "https://www.facebook.com/reel/1200195065737550",
         "elapsedMs": 7133
+      }
+    },
+    {
+      "fecha": "2026-12-21T21:28:25.669Z",
+      "fechaPeru": "2026-12-21",
+      "product": {
+        "id": "8ca99cc8-9c5c-44e1-b12f-22cefb3333db",
+        "nombre": "TRIMOTO ELECTRICA KIDS",
+        "ciudad": "Lima",
+        "precio": 460,
+        "link": "https://merkao.org/productos/8ca99cc8-9c5c-44e1-b12f-22cefb3333db"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "4129121827224168",
+        "permalink": "https://www.facebook.com/reel/4129121827224168",
+        "elapsedMs": 7997
       }
     }
   ]
