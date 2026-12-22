@@ -1,32 +1,8 @@
 {
-  "lastIndex": 4,
-  "lastPostedDate": "2026-12-21",
-  "totalPosts": 193,
+  "lastIndex": 5,
+  "lastPostedDate": "2026-12-22",
+  "totalPosts": 194,
   "history": [
-    {
-      "fecha": "2026-10-31T17:32:34.440Z",
-      "fechaPeru": "2026-10-31",
-      "variantIndex": 4,
-      "variantId": 5,
-      "enfoque": "Testimonio en primera persona",
-      "endpoint": "photos",
-      "fbPostId": "1177766395421729_122155668837345830",
-      "fbPhotoId": "122155668813345830",
-      "url": "https://www.facebook.com/1177766395421729/posts/122155668837345830",
-      "image": {
-        "source": "unsplash",
-        "query": "peruvian market fruits",
-        "theme": "alimentos",
-        "photo_id": "BWUvkv93HU4",
-        "photo_url": "https://images.unsplash.com/photo-1774082290292-eeef41f4d889?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NzE4MTh8MHwxfHNlYXJjaHwyfHxwZXJ1dmlhbiUyMG1hcmtldCUyMGZydWl0c3xlbnwxfDB8fHwxNzkzNDY3OTQ4fDA&ixlib=rb-4.1.0&q=80&w=1080",
-        "photographer": "Sheila C",
-        "photographer_url": "https://unsplash.com/@qld_traveller",
-        "alt": "Woman selling colorful textiles at a market stall"
-      },
-      "ig": {
-        "error": "container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Saturday, 31-Oct-26 10:32:34 PDT."
-      }
-    },
     {
       "fecha": "2026-11-01T18:17:39.694Z",
       "fechaPeru": "2026-11-01",
@@ -1203,6 +1179,27 @@
         "containerId": "18166807519564725",
         "permalink": "https://www.instagram.com/p/DhOcHCQmfG8/",
         "elapsedMs": 11748
+      }
+    },
+    {
+      "fecha": "2026-12-22T19:39:17.640Z",
+      "fechaPeru": "2026-12-22",
+      "temporada": "navidad",
+      "variantIndex": 5,
+      "variantId": 6,
+      "enfoque": "Compra con tiempo",
+      "imagen": "https://merkao.org/marca/merkao-post.jpg",
+      "product": null,
+      "fb": {
+        "postId": "1177766395421729_122165554287345830",
+        "photoId": "122165554263345830",
+        "url": "https://www.facebook.com/1177766395421729/posts/122165554287345830"
+      },
+      "ig": {
+        "mediaId": "18116360687244070",
+        "containerId": "18166955308564725",
+        "permalink": "https://www.instagram.com/p/DhQ0ta5FSsB/",
+        "elapsedMs": 10264
       }
     }
   ]
