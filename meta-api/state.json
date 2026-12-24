@@ -1,32 +1,8 @@
 {
-  "lastIndex": 6,
-  "lastPostedDate": "2026-12-23",
-  "totalPosts": 195,
+  "lastIndex": 0,
+  "lastPostedDate": "2026-12-24",
+  "totalPosts": 196,
   "history": [
-    {
-      "fecha": "2026-11-02T22:12:45.852Z",
-      "fechaPeru": "2026-11-02",
-      "variantIndex": 6,
-      "variantId": 7,
-      "enfoque": "Invitación corta y cálida",
-      "endpoint": "photos",
-      "fbPostId": "1177766395421729_122156075433345830",
-      "fbPhotoId": "122156075409345830",
-      "url": "https://www.facebook.com/1177766395421729/posts/122156075433345830",
-      "image": {
-        "source": "unsplash",
-        "query": "peruvian textiles",
-        "theme": "moda",
-        "photo_id": "feh4qPUzmDg",
-        "photo_url": "https://images.unsplash.com/photo-1773613927393-d88b137c07bd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NzE4MTh8MHwxfHNlYXJjaHw0fHxwZXJ1dmlhbiUyMHRleHRpbGVzfGVufDF8MHx8fDE3OTM2NTc1NjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
-        "photographer": "Alberto Lung",
-        "photographer_url": "https://unsplash.com/@albertolung",
-        "alt": "A person arranges offerings on a colorful woven cloth"
-      },
-      "ig": {
-        "error": "container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Monday, 02-Nov-26 14:12:45 PST."
-      }
-    },
     {
       "fecha": "2026-11-03T19:59:06.292Z",
       "fechaPeru": "2026-11-03",
@@ -1201,6 +1177,27 @@
         "containerId": "18167115718564725",
         "permalink": "https://www.instagram.com/p/DhTXNuQILo9/",
         "elapsedMs": 9989
+      }
+    },
+    {
+      "fecha": "2026-12-24T19:15:41.819Z",
+      "fechaPeru": "2026-12-24",
+      "temporada": "navidad",
+      "variantIndex": 0,
+      "variantId": 1,
+      "enfoque": "Regalos de emprendedores peruanos",
+      "imagen": "https://merkao.org/marca/merkao-post.jpg",
+      "product": null,
+      "fb": {
+        "postId": "1177766395421729_122165925615345830",
+        "photoId": "122165925591345830",
+        "url": "https://www.facebook.com/1177766395421729/posts/122165925615345830"
+      },
+      "ig": {
+        "mediaId": "18140505349741368",
+        "containerId": "18167279413564725",
+        "permalink": "https://www.instagram.com/p/DhV7miPFK8C/",
+        "elapsedMs": 8370
       }
     }
   ]
