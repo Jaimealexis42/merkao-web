@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-23",
-  "totalReels": 184,
+  "lastReelDate": "2026-12-25",
+  "totalReels": 185,
   "history": [
-    {
-      "fecha": "2026-10-29T18:50:26.296Z",
-      "fechaPeru": "2026-10-29",
-      "product": {
-        "id": "4f45299d-7db1-41d8-8d74-cb8bc4640787",
-        "nombre": "Café especial Villa Rica 500 g — Molido",
-        "ciudad": "Pasco",
-        "precio": 35
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Thursday, 29-Oct-26 11:50:16 PDT."
-      },
-      "fb": {
-        "videoId": "1368765401877629",
-        "permalink": "https://www.facebook.com/reel/1368765401877629",
-        "elapsedMs": 9423
-      }
-    },
     {
       "fecha": "2026-10-30T18:27:29.447Z",
       "fechaPeru": "2026-10-30",
@@ -914,6 +896,25 @@
         "videoId": "1473174904962951",
         "permalink": "https://www.facebook.com/reel/1473174904962951",
         "elapsedMs": 6892
+      }
+    },
+    {
+      "fecha": "2026-12-25T19:04:48.695Z",
+      "fechaPeru": "2026-12-25",
+      "product": {
+        "id": "52c6e9fa-2835-4b68-8a03-4e1145818465",
+        "nombre": "PANETON & PANETON PERSONALIZADO PARA EMPRESAS",
+        "ciudad": "Lima",
+        "precio": 21.17,
+        "link": "https://merkao.org/productos/52c6e9fa-2835-4b68-8a03-4e1145818465"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "2038925776781971",
+        "permalink": "https://www.facebook.com/reel/2038925776781971",
+        "elapsedMs": 7113
       }
     }
   ]
