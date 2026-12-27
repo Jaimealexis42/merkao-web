@@ -1,25 +1,7 @@
 {
-  "lastReelDate": "2026-12-26",
-  "totalReels": 186,
+  "lastReelDate": "2026-12-27",
+  "totalReels": 187,
   "history": [
-    {
-      "fecha": "2026-10-31T17:33:08.920Z",
-      "fechaPeru": "2026-10-31",
-      "product": {
-        "id": "2d571db8-6969-43f0-89b2-a8cc2dfff4bf",
-        "nombre": "Chompa de alpaca baby tejida a mano - Cusco",
-        "ciudad": "Cusco",
-        "precio": 85
-      },
-      "ig": {
-        "error": "ig container 400: Error validating access token: Session has expired on Thursday, 13-Aug-26 08:01:54 PDT. The current time is Saturday, 31-Oct-26 10:33:00 PDT."
-      },
-      "fb": {
-        "videoId": "2677133399466551",
-        "permalink": "https://www.facebook.com/reel/2677133399466551",
-        "elapsedMs": 8595
-      }
-    },
     {
       "fecha": "2026-11-01T18:18:01.516Z",
       "fechaPeru": "2026-11-01",
@@ -916,6 +898,25 @@
         "videoId": "1172785975725181",
         "permalink": "https://www.facebook.com/reel/1172785975725181",
         "elapsedMs": 7239
+      }
+    },
+    {
+      "fecha": "2026-12-27T18:17:46.494Z",
+      "fechaPeru": "2026-12-27",
+      "product": {
+        "id": "45a96305-c019-49e6-9b52-e6185baf1d53",
+        "nombre": "CAMARA PARA AUTO",
+        "ciudad": "Arequipa",
+        "precio": 170,
+        "link": "https://merkao.org/productos/45a96305-c019-49e6-9b52-e6185baf1d53"
+      },
+      "ig": {
+        "error": "ig container no llegó a FINISHED en 30 intentos"
+      },
+      "fb": {
+        "videoId": "1876401256694942",
+        "permalink": "https://www.facebook.com/reel/1876401256694942",
+        "elapsedMs": 11923
       }
     }
   ]
